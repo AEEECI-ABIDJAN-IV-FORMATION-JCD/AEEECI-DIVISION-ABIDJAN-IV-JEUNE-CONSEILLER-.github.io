@@ -6,9 +6,9 @@
 INSERT INTO public.conseillers (user_id)
 SELECT id FROM auth.users
 WHERE lower(email) IN (
-  'yasminesoro102@gmail.com',
-  'dorianek125@gmail.com',
-  'michellecoulibaly14@icloud.com'
+  'exple@gmail.com',
+  'exple@gmail.com',
+  'eple@icloud.com'
 )
 ON CONFLICT (user_id) DO NOTHING;
 
