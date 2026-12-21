@@ -2,7 +2,7 @@
 -- À exécuter après le script initial du propriétaire.
 
 -- 1) Corrige la liste des conseillers sans accorder automatiquement ce rôle
--- à kohoherve50@gmail.com, dont le cumul des rôles doit être confirmé.
+-- à exple@gmail.com, dont le cumul des rôles doit être confirmé.
 INSERT INTO public.conseillers (user_id)
 SELECT id FROM auth.users
 WHERE lower(email) IN (
