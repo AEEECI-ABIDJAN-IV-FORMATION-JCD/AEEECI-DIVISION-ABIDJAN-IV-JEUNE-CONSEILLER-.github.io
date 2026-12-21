@@ -8,6 +8,7 @@
     const SUPABASE_URL = "https://bmscifiyotdwzlodppon.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_GxnMdaCFGDJ-ZukpZlA-LQ_wcMymEkE";
     const BUCKET_CAPTURES = "captures_paiements";
+    const BUCKET_TDR = "tdr_documents";
 
     const MOYENS_PAIEMENT_AUTORISES = [
       "Wave",
@@ -441,7 +442,7 @@
     // ============================================================
     // AUTHENTIFICATION ADMIN
     // ============================================================
-    let roles = { responsable: false, conseiller: false };
+    let roles = { responsable: false, conseiller: false, region: false, regionName: "", tdrReviewer: false };
 
     function basculer(id, visible) {
       const el = document.getElementById(id);
@@ -469,6 +470,11 @@
       connecter("login-email-conseiller", "login-password-conseiller");
     });
 
+    document.getElementById("form-login-tdr").addEventListener("submit", (e) => {
+      e.preventDefault();
+      connecter("login-email-tdr", "login-password-tdr");
+    });
+
     async function deconnexionAdmin() {
       await sb.auth.signOut();
       afficherAlerte("Session fermée.", "info");
@@ -476,16 +482,235 @@
 
     // Savoir si la personne connectée est responsable et/ou conseiller
     async function chargerRoles(user) {
-      roles = { responsable: false, conseiller: false };
+      roles = { responsable: false, conseiller: false, region: false, regionName: "", tdrReviewer: false };
       if (!user) return;
       try {
-        const [r, c] = await Promise.all([
+        const [r, c, region, divisionRoles] = await Promise.all([
           sb.from("responsables").select("user_id").eq("user_id", user.id).maybeSingle(),
-          sb.from("conseillers").select("user_id").eq("user_id", user.id).maybeSingle()
+          sb.from("conseillers").select("user_id").eq("user_id", user.id).maybeSingle(),
+          sb.from("tdr_comptes_region").select("region").eq("user_id", user.id).maybeSingle(),
+          sb.from("division_roles").select("role").eq("user_id", user.id)
         ]);
         roles.responsable = Boolean(r.data);
         roles.conseiller = Boolean(c.data);
+        roles.region = Boolean(region.data);
+        roles.regionName = region.data?.region || "";
+        roles.tdrReviewer = (divisionRoles.data || []).some(({ role }) =>
+          ["super_admin", "administrator", "secretary", "training_manager", "codifor"].includes(role)
+        );
       } catch (e) { /* aucun rôle */ }
+    }
+
+    const TDR_STATUTS = {
+      en_attente: { libelle: "En attente", classe: "bg-amber-100 text-amber-900" },
+      valide: { libelle: "Validé", classe: "bg-emerald-100 text-emerald-900" },
+      refuse: { libelle: "Refusé", classe: "bg-rose-100 text-rose-900" },
+      corrections_demandees: { libelle: "Corrections demandées", classe: "bg-sky-100 text-sky-900" }
+    };
+
+    function badgeTdrStatut(statut) {
+      const valeur = TDR_STATUTS[statut] || TDR_STATUTS.en_attente;
+      return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${valeur.classe}">${valeur.libelle}</span>`;
+    }
+
+    document.getElementById("form-tdr").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const userResult = await sb.auth.getUser();
+      const user = userResult.data?.user;
+      if (userResult.error || !user || !roles.region) {
+        afficherAlerte("Connectez-vous avec un compte régional autorisé avant d'envoyer un TDR.", "error");
+        return;
+      }
+
+      const titre = document.getElementById("tdr-titre").value.trim();
+      const district = document.getElementById("tdr-district").value.trim();
+      const groupe = document.getElementById("tdr-groupe").value.trim();
+      const description = document.getElementById("tdr-description").value.trim();
+      const file = document.getElementById("tdr-fichier").files[0];
+      if (titre.length < 3 || district.length < 2 || !file) {
+        afficherAlerte("Indiquez un titre, le district concerné et joignez le TDR.", "error");
+        return;
+      }
+      if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+        afficherAlerte("Le document doit être un fichier PDF.", "error");
+        return;
+      }
+      if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+        afficherAlerte("Le PDF doit avoir une taille maximale de 10 Mo.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-submit-tdr");
+      btn.disabled = true;
+      btn.textContent = "Envoi en cours...";
+      const fichierPath = `${user.id}/${crypto.randomUUID()}.pdf`;
+      try {
+        const { error: uploadError } = await sb.storage.from(BUCKET_TDR).upload(fichierPath, file, {
+          contentType: "application/pdf",
+          upsert: false,
+          cacheControl: "3600"
+        });
+        if (uploadError) {
+          afficherAlerte("Impossible de téléverser le PDF. Vérifiez votre connexion et réessayez.", "error");
+          return;
+        }
+
+        const { error: insertError } = await sb.from("tdr_dossiers").insert([{
+          titre,
+          district,
+          groupe: groupe || null,
+          description: description || null,
+          fichier_path: fichierPath
+        }]);
+        if (insertError) {
+          const { error: cleanupError } = await sb.storage.from(BUCKET_TDR).remove([fichierPath]);
+          if (cleanupError) console.error("Nettoyage du PDF TDR impossible:", cleanupError);
+          afficherAlerte("Le PDF a été envoyé, mais le dossier n'a pas pu être enregistré. Réessayez ou contactez la Division.", "error");
+          return;
+        }
+
+        e.target.reset();
+        afficherAlerte("Votre TDR a été transmis à la Division. Son statut est « En attente ».", "success");
+        await chargerTdrRegion();
+      } catch (error) {
+        console.error("Erreur d'envoi du TDR:", error);
+        afficherAlerte("Échec de l'envoi du TDR. Veuillez réessayer.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Envoyer le TDR à la Division";
+      }
+    });
+
+    async function ouvrirDocumentTdr(fichierPath) {
+      if (typeof fichierPath !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(fichierPath)) {
+        afficherAlerte("Chemin du document invalide.", "error");
+        return;
+      }
+      const { data, error } = await sb.storage.from(BUCKET_TDR).createSignedUrl(fichierPath, 120);
+      if (error || !data?.signedUrl) {
+        afficherAlerte("Impossible d'ouvrir le document TDR.", "error");
+        return;
+      }
+      const lien = document.createElement("a");
+      lien.href = data.signedUrl;
+      lien.target = "_blank";
+      lien.rel = "noopener noreferrer";
+      lien.click();
+    }
+
+    async function chargerTdrRegion() {
+      if (!roles.region) return;
+      const { data, error } = await sb.from("tdr_dossiers")
+        .select("id, cree_le, titre, district, groupe, description, fichier_path, statut, commentaire_division")
+        .order("cree_le", { ascending: false })
+        .limit(200);
+      if (error) {
+        afficherAlerte("Impossible de charger le suivi de vos TDR.", "error");
+        return;
+      }
+      const cont = document.getElementById("liste-tdr-region");
+      if (!data?.length) {
+        cont.innerHTML = `<p class="text-sm text-violet-950/75">Vous n'avez pas encore envoyé de TDR.</p>`;
+        return;
+      }
+      cont.innerHTML = data.map(dossier => `
+        <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-violet-950">${escapeHtml(dossier.titre)}</h4>
+            ${badgeTdrStatut(dossier.statut)}
+          </div>
+          <p class="text-sm text-violet-950/80">District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
+          ${dossier.description ? `<p class="text-sm text-violet-950/80">${escapeHtml(dossier.description)}</p>` : ""}
+          ${dossier.commentaire_division ? `<p class="p-3 rounded-lg bg-amber-50 text-sm text-amber-950"><strong>Retour de la Division :</strong> ${escapeHtml(dossier.commentaire_division)}</p>` : ""}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
+            <button type="button" onclick="ouvrirDocumentTdr('${escapeHtml(dossier.fichier_path)}')" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">
+              Ouvrir mon PDF
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function chargerTdrAdmin() {
+      if (!roles.tdrReviewer) return;
+      const { data, error } = await sb.from("tdr_dossiers")
+        .select("*")
+        .order("cree_le", { ascending: false })
+        .limit(500);
+      if (error) {
+        afficherAlerte("Impossible de charger les TDR. Vérifiez la migration Supabase.", "error");
+        return;
+      }
+      const cont = document.getElementById("liste-tdr-admin");
+      if (!data?.length) {
+        cont.innerHTML = `<p class="text-sm text-emerald-900/70">Aucun TDR n'a encore été envoyé.</p>`;
+        return;
+      }
+      cont.innerHTML = data.map(dossier => {
+        const id = escapeHtml(dossier.id);
+        const options = Object.entries(TDR_STATUTS).map(([value, meta]) =>
+          `<option value="${value}" ${dossier.statut === value ? "selected" : ""}>${meta.libelle}</option>`
+        ).join("");
+        return `
+          <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-violet-950">${escapeHtml(dossier.titre)}</h4>
+                <p class="text-sm text-violet-950/80">${escapeHtml(dossier.region)} • District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
+              </div>
+              ${badgeTdrStatut(dossier.statut)}
+            </div>
+            ${dossier.description ? `<p class="text-sm text-violet-950/80">${escapeHtml(dossier.description)}</p>` : ""}
+            <div class="flex flex-col sm:flex-row gap-3">
+              <select id="tdr-statut-${id}" class="rounded-lg border border-violet-300 px-3 py-2 text-sm bg-white">${options}</select>
+              <input id="tdr-retour-${id}" type="text" maxlength="1200" value="${escapeHtml(dossier.commentaire_division || "")}" placeholder="Retour à la région (obligatoire en cas de refus ou de corrections)"
+                class="flex-1 rounded-lg border border-violet-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
+              <div class="flex gap-2">
+                <button type="button" onclick="ouvrirDocumentTdr('${escapeHtml(dossier.fichier_path)}')" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">Ouvrir le PDF</button>
+                <button type="button" onclick="enregistrerDecisionTdr('${id}')" class="px-3 py-2 rounded-lg bg-violet-900 text-white text-xs font-semibold hover:bg-violet-950">Enregistrer la décision</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function enregistrerDecisionTdr(id) {
+      if (!roles.tdrReviewer) {
+        afficherAlerte("Seuls les responsables autorisés peuvent modifier le statut d'un TDR.", "error");
+        return;
+      }
+      const statut = document.getElementById(`tdr-statut-${id}`).value;
+      const commentaire = document.getElementById(`tdr-retour-${id}`).value.trim();
+      if (["refuse", "corrections_demandees"].includes(statut) && commentaire.length < 5) {
+        afficherAlerte("Ajoutez un commentaire d'au moins 5 caractères pour expliquer le refus ou les corrections demandées.", "error");
+        return;
+      }
+      if (commentaire && commentaire.length < 5) {
+        afficherAlerte("Un commentaire doit contenir au moins 5 caractères.", "error");
+        return;
+      }
+      const userResult = await sb.auth.getUser();
+      if (userResult.error || !userResult.data?.user) {
+        afficherAlerte("Votre session a expiré. Reconnectez-vous.", "error");
+        return;
+      }
+      const { error } = await sb.from("tdr_dossiers").update({
+        statut,
+        commentaire_division: commentaire || null,
+        traite_le: statut === "en_attente" ? null : new Date().toISOString(),
+        traite_par: statut === "en_attente" ? null : userResult.data.user.id
+      }).eq("id", id);
+      if (error) {
+        afficherAlerte("Impossible d'enregistrer la décision sur ce TDR.", "error");
+        return;
+      }
+      afficherAlerte("La décision a été enregistrée. La région la verra dans son espace.", "success");
+      await chargerTdrAdmin();
     }
 
     async function majInterface(session) {
@@ -497,17 +722,24 @@
       // Espace des responsables
       basculer("form-login", !connecte);
       basculer("admin-dashboard", roles.responsable);
-      basculer("admin-refus", connecte && !roles.responsable);
+      basculer("admin-refus", connecte && !roles.responsable && !roles.tdrReviewer && !roles.region);
       basculer("btn-deconnexion", connecte);
       basculer("bloc-ajout-numero", roles.responsable);
+      basculer("form-login-tdr", !connecte);
+      basculer("tdr-dashboard", roles.region);
+      basculer("tdr-role-refus", connecte && !roles.region && !roles.responsable && !roles.tdrReviewer);
+      if (roles.region) document.getElementById("tdr-region-nom").textContent = roles.regionName;
+      basculer("tdr-admin-dashboard", roles.tdrReviewer);
 
       // Espace des jeunes conseillers
       basculer("form-login-conseiller", !connecte);
       basculer("conseillers-dashboard", peutLireReco);
-      basculer("conseillers-refus", connecte && !peutLireReco);
+      basculer("conseillers-refus", connecte && !peutLireReco && !roles.region && !roles.tdrReviewer);
       basculer("btn-deconnexion-conseiller", connecte);
 
       if (roles.responsable) chargerDonneesAdmin();
+      if (roles.tdrReviewer) chargerTdrAdmin();
+      if (roles.region) chargerTdrRegion();
       if (peutLireReco) chargerRecommandations();
     }
 

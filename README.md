@@ -27,12 +27,25 @@ Aucune clé `service_role`, aucun mot de passe et aucun jeton Meta ne sont inté
 ## Installation de la base — attention aux données existantes
 
 1. Faire une sauvegarde de la base et des fichiers Storage avant toute migration.
-2. Si le script SQL initial fourni par le propriétaire n'a jamais été exécuté, corriger d'abord la liste `public.conseillers` : ajouter une virgule entre `michellecoulibaly14@icloud.com` et `kohoherve50@gmail.com`. Confirmer si cette dernière adresse doit réellement être conseillère, car elle figure aussi dans la liste des responsables.
+2. Si le script SQL initial fourni par le propriétaire n'a jamais été exécuté, corriger d'abord la liste `public.conseillers` : ajouter une virgule entre les deux dernières adresses de la liste. Confirmer si le compte concerné doit réellement être conseiller, car il figure aussi dans la liste des responsables.
 3. Si le schéma initial est déjà installé, **ne pas relancer le script initial complet**. Exécuter dans l'éditeur SQL Supabase, dans cet ordre :
    - `database/01_patch_existing_schema.sql`
    - `database/02_association_modules.sql`
-4. Ouvrir `database/03_first_super_admin.template.sql`, remplacer `REMPLACER_PAR_EMAIL_OFFICIEL` par l'adresse exacte du compte Auth officiellement désigné, puis exécuter le script. Ne pas choisir le super administrateur sans validation du propriétaire.
+4. Ouvrir `database/03_first_super_admin.template.sql`, remplacer l'adresse fictive en `example.invalid` par l'adresse exacte du compte Auth officiellement désigné, puis exécuter le script. Ne pas choisir le super administrateur sans validation du propriétaire.
 5. Les utilisateurs déjà présents dans `public.responsables` sont copiés comme `administrator`; les utilisateurs déjà présents dans `public.conseillers` sont copiés comme `counselor`.
+
+Les adresses des scripts sont anonymisées avec le domaine réservé `example.invalid`. Remplacez-les par les adresses Auth autorisées dans votre copie locale avant d'exécuter les blocs concernés, sans republier ces adresses.
+
+Pour donner accès au dépôt des TDR, créer d'abord chaque compte dans Supabase Auth, puis rattacher son compte à sa région dans l'éditeur SQL :
+
+```sql
+INSERT INTO public.tdr_comptes_region (user_id, region)
+SELECT id, 'Nom de la région'
+FROM auth.users
+WHERE lower(email) = lower('adresse-05@example.invalid');
+```
+
+Le compte régional pourra envoyer un PDF et consulter uniquement ses propres TDR et leurs statuts. Les responsables autorisés examinent les dossiers depuis l'espace responsables du site.
 
 Les migrations sont conçues pour être relancées, mais une sauvegarde préalable reste obligatoire. Ne pas supprimer les anciennes tables.
 
@@ -58,6 +71,7 @@ Rôles disponibles :
 - `secretary` : membres, inscriptions, actualités, événements et documents.
 - `treasurer` : paiements.
 - `training_manager` : formations, présences et certificats.
+- `codifor` : examen des TDR régionaux uniquement.
 - `counselor` : boîte à idées.
 - `member_manager` : gestion des membres.
 

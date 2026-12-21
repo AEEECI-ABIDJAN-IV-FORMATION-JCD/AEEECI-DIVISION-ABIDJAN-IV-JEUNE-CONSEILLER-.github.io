@@ -42,6 +42,7 @@
         <a href="#accueil" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Accueil</a>
         <a href="#inscription" class="px-3 py-1.5 rounded-lg bg-white text-emerald-900 font-semibold hover:bg-emerald-50 transition">S'inscrire</a>
         <a href="#suivi-inscription" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Suivi</a>
+        <a href="#tdr" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">TDR régionaux</a>
         <a href="#numeros" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Numéros</a>
         <a href="portail.html" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Actualités & activités</a>
         <a href="#idees" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Boîte à idées</a>
@@ -388,6 +389,80 @@
       </div>
     </section>
 
+    <!-- Dépôt et suivi des TDR régionaux -->
+    <section id="tdr" class="bg-violet-50 rounded-2xl border border-violet-400 shadow-sm p-6 sm:p-8 space-y-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-violet-950">Espace régional — TDR</h2>
+        <p class="text-sm text-violet-950/80 mt-1">Connectez-vous avec le compte de votre région pour transmettre un TDR PDF et suivre la décision de la Division.</p>
+      </div>
+
+      <form id="form-login-tdr" class="max-w-md space-y-3 bg-violet-100 p-5 rounded-xl border border-violet-300">
+        <p class="text-sm font-bold text-violet-950">Connexion région</p>
+        <input id="login-email-tdr" type="email" required maxlength="120" placeholder="Email du compte régional"
+          class="w-full rounded-xl border border-violet-300 px-3.5 py-2 text-sm bg-white" />
+        <input id="login-password-tdr" type="password" required maxlength="100" placeholder="Mot de passe"
+          class="w-full rounded-xl border border-violet-300 px-3.5 py-2 text-sm bg-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-950 text-white font-semibold text-sm hover:bg-violet-900">
+          Se connecter
+        </button>
+        <p class="text-xs text-violet-950/80">Les comptes région sont créés par la Division. Contactez un responsable pour obtenir le vôtre.</p>
+      </form>
+
+      <div id="tdr-role-refus" class="hidden p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-medium">
+        Ce compte n'est pas associé à une région. Contactez un responsable de la division.
+      </div>
+
+      <div id="tdr-dashboard" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm font-bold text-violet-950">Région : <span id="tdr-region-nom"></span></p>
+          <button type="button" onclick="deconnexionAdmin()" class="px-4 py-2 rounded-xl bg-violet-100 border border-violet-400 text-violet-950 text-sm font-semibold hover:bg-violet-200">
+            Se déconnecter
+          </button>
+        </div>
+
+        <form id="form-tdr" class="grid sm:grid-cols-2 gap-4 p-5 rounded-xl border border-violet-300 bg-violet-100">
+          <div class="sm:col-span-2">
+            <label for="tdr-titre" class="block text-sm font-semibold text-violet-950 mb-1">Titre du TDR *</label>
+            <input id="tdr-titre" type="text" required minlength="3" maxlength="160" placeholder="Ex. : TDR de la sortie régionale"
+              class="w-full rounded-xl border border-violet-300 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="tdr-district" class="block text-sm font-semibold text-violet-950 mb-1">District concerné *</label>
+            <input id="tdr-district" type="text" required minlength="2" maxlength="100" placeholder="Nom du district"
+              class="w-full rounded-xl border border-violet-300 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="tdr-groupe" class="block text-sm font-semibold text-violet-950 mb-1">Groupe concerné</label>
+            <input id="tdr-groupe" type="text" minlength="2" maxlength="120" placeholder="Facultatif"
+              class="w-full rounded-xl border border-violet-300 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="tdr-description" class="block text-sm font-semibold text-violet-950 mb-1">Note à la Division</label>
+            <textarea id="tdr-description" rows="3" maxlength="1500" placeholder="Précisions utiles (facultatif)"
+              class="w-full rounded-xl border border-violet-300 bg-white px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="tdr-fichier" class="block text-sm font-semibold text-violet-950 mb-1">Document TDR (PDF, 10 Mo maximum) *</label>
+            <input id="tdr-fichier" type="file" accept="application/pdf,.pdf" required
+              class="w-full rounded-xl border border-violet-300 bg-white px-3 py-2 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-violet-100 file:text-violet-950 file:font-semibold" />
+          </div>
+          <div class="sm:col-span-2">
+            <button id="btn-submit-tdr" type="submit" class="px-5 py-2.5 rounded-xl bg-violet-900 text-white font-semibold text-sm hover:bg-violet-950 disabled:opacity-50">
+              Envoyer le TDR à la Division
+            </button>
+          </div>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-bold text-violet-950">Mes TDR envoyés</h3>
+          <button type="button" onclick="chargerTdrRegion()" class="px-3 py-2 rounded-lg border border-violet-400 bg-violet-100 text-violet-950 text-sm font-semibold hover:bg-violet-200">
+            Actualiser
+          </button>
+        </div>
+        <div id="liste-tdr-region" class="space-y-3"></div>
+      </div>
+    </section>
+
     <!-- 4. ESPACE DES RESPONSABLES -->
     <section id="admin" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -447,6 +522,19 @@
         </div>
 
         <div id="liste-inscriptions" class="space-y-3"></div>
+      </div>
+
+      <div id="tdr-admin-dashboard" class="hidden space-y-4 border-t border-violet-200 pt-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-violet-950">Examen des TDR régionaux</h3>
+            <p class="text-sm text-violet-950/80">Consultez les documents et indiquez votre décision à la région.</p>
+          </div>
+          <button type="button" onclick="chargerTdrAdmin()" class="px-3 py-2 rounded-lg border border-violet-400 bg-violet-100 text-violet-950 text-sm font-semibold hover:bg-violet-200">
+            Actualiser les TDR
+          </button>
+        </div>
+        <div id="liste-tdr-admin" class="space-y-3"></div>
       </div>
     </section>
 

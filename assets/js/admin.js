@@ -4,6 +4,7 @@
   // Clé publishable publique uniquement. Ne jamais placer une clé service_role dans le navigateur.
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GxnMdaCFGDJ-ZukpZlA-LQ_wcMymEkE';
   const DOCUMENT_BUCKET = 'division-documents';
+  const TDR_BUCKET = 'tdr_documents';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   const SESSION_INACTIVITY_MS = 2 * 60 * 1000;
   const SESSION_DEADLINE_KEY = 'division_session_deadline';
@@ -44,11 +45,12 @@
   const roleLabels = {
     super_admin: 'Super administrateur', administrator: 'Administrateur', secretary: 'Secrétaire',
     treasurer: 'Trésorier', training_manager: 'Responsable formation', counselor: 'Conseiller',
-    member_manager: 'Gestionnaire des membres'
+    codifor: 'CODIFOR — accès TDR uniquement', member_manager: 'Gestionnaire des membres'
   };
   const roleViews = {
     overview: ['super_admin','administrator','secretary','treasurer','training_manager','counselor','member_manager'],
     formations: ['super_admin','administrator','secretary','training_manager'],
+    tdr: ['super_admin','administrator','secretary','training_manager','codifor'],
     members: ['super_admin','administrator','secretary','member_manager'],
     payments: ['super_admin','administrator','treasurer'],
     attendance: ['super_admin','administrator','training_manager','secretary'],
@@ -60,7 +62,7 @@
     roles: ['super_admin'],
     audit: ['super_admin','administrator']
   };
-  const titles = {overview:'Vue générale',formations:'Formations & inscriptions',members:'Gestion des membres',payments:'Paiements',attendance:'Présences',certificates:'Certificats',news:'Actualités',events:'Calendrier',documents:'Documents',ideas:'Boîte à idées',roles:'Rôles & accès',audit:'Journal d’activité'};
+  const titles = {overview:'Vue générale',formations:'Formations & inscriptions',tdr:'TDR régionaux',members:'Gestion des membres',payments:'Paiements',attendance:'Présences',certificates:'Certificats',news:'Actualités',events:'Calendrier',documents:'Documents',ideas:'Boîte à idées',roles:'Rôles & accès',audit:'Journal d’activité'};
 
   function toast(message, error = false) {
     const el = $('toast'); if (!el) return;
@@ -71,11 +73,18 @@
   function money(value) { return `${Number(value || 0).toLocaleString('fr-FR')} FCFA`; }
   function date(value) { return value ? new Date(value).toLocaleString('fr-FR') : '—'; }
   function hasRole(...roles) { return currentRoles.some(r => roles.includes(r)); }
-  function allowed(view) { return (roleViews[view] || []).some(r => currentRoles.includes(r)); }
+  function allowed(view) {
+    return (roleViews[view] || []).some(r => currentRoles.includes(r));
+  }
   function formValue(id) { return $(id).value.trim(); }
   function statusPill(status) {
     const cls = status === 'confirme' || status === 'actif' || status === 'published' || status === 'present' ? '' : (status === 'refuse' || status === 'inactif' || status === 'absent' ? 'rejected' : 'pending');
     const labels = {en_attente:'En attente',confirme:'Confirmé',refuse:'Refusé',actif:'Actif',inactif:'Inactif',ancien:'Ancien',draft:'Brouillon',published:'Publié',present:'Présent',absent:'Absent',excuse:'Excusé',retard:'En retard',public:'Public',members:'Membres',staff:'Responsables'};
+    return `<span class="pill ${cls}">${esc(labels[status] || status)}</span>`;
+  }
+  function tdrStatusPill(status) {
+    const labels = {en_attente:'En attente',valide:'Validé',refuse:'Refusé',corrections_demandees:'Corrections demandées'};
+    const cls = status === 'valide' ? '' : (status === 'refuse' ? 'rejected' : 'pending');
     return `<span class="pill ${cls}">${esc(labels[status] || status)}</span>`;
   }
   async function audit(action, entity, recordId = null, details = {}) {
@@ -89,6 +98,7 @@
     $('view-title').textContent = titles[view] || 'Administration';
     if (view === 'overview') loadOverview();
     if (view === 'formations') loadFormationsAndInscriptions();
+    if (view === 'tdr') loadTdrAdmin();
     if (view === 'members') loadMembers();
     if (view === 'payments') loadPayments();
     if (view === 'attendance') loadAttendance();
@@ -116,6 +126,7 @@
         if (a === 'reload-audit') loadAudit();
       };
     });
+    $('tdr-refresh').onclick = loadTdrAdmin;
   }
   async function loadRolesForUser(user) {
     const { data, error } = await sb.from('division_roles').select('role').eq('user_id', user.id);
@@ -212,6 +223,86 @@
       const { data,error } = await sb.storage.from('captures_paiements').createSignedUrl(b.dataset.capture,120);
       if (error || !data?.signedUrl) return toast('Impossible d’ouvrir le justificatif.',true);
       window.open(data.signedUrl,'_blank','noopener');
+    }));
+  }
+
+  async function loadTdrAdmin() {
+    const list = $('tdr-list');
+    list.innerHTML = '<p class="muted">Chargement des TDR…</p>';
+    const { data, error } = await sb.from('tdr_dossiers')
+      .select('id, region, titre, district, groupe, description, fichier_path, statut, commentaire_division, cree_le')
+      .order('cree_le', { ascending: false })
+      .limit(500);
+    if (error) {
+      list.innerHTML = '<p class="muted">Impossible de charger les TDR. Vérifiez que la migration Supabase a été exécutée.</p>';
+      return;
+    }
+    if (!data?.length) {
+      list.innerHTML = '<p class="muted">Aucun TDR n’a encore été envoyé.</p>';
+      return;
+    }
+    list.innerHTML = data.map(dossier => `<article class="data-card tdr-card" data-tdr-card="${esc(dossier.id)}">
+      <div class="tdr-content">
+        <h4>${esc(dossier.titre)} ${tdrStatusPill(dossier.statut)}</h4>
+        <p>${esc(dossier.region)} · District : ${esc(dossier.district)}${dossier.groupe ? ` · Groupe : ${esc(dossier.groupe)}` : ''}</p>
+        ${dossier.description ? `<p>${esc(dossier.description)}</p>` : ''}
+        <p class="tdr-date">Envoyé le ${esc(date(dossier.cree_le))}</p>
+        <div class="tdr-decision">
+          <label>Décision
+            <select data-tdr-status>
+              <option value="en_attente" ${dossier.statut === 'en_attente' ? 'selected' : ''}>En attente</option>
+              <option value="valide" ${dossier.statut === 'valide' ? 'selected' : ''}>Valider</option>
+              <option value="refuse" ${dossier.statut === 'refuse' ? 'selected' : ''}>Refuser</option>
+              <option value="corrections_demandees" ${dossier.statut === 'corrections_demandees' ? 'selected' : ''}>Demander des corrections</option>
+            </select>
+          </label>
+          <label>Commentaire à la région
+            <textarea data-tdr-comment maxlength="1200" rows="2" placeholder="Obligatoire en cas de refus ou de corrections">${esc(dossier.commentaire_division || '')}</textarea>
+          </label>
+        </div>
+      </div>
+      <div class="table-actions tdr-actions">
+        <button class="mini-btn" type="button" data-tdr-open>Ouvrir le PDF</button>
+        <button class="btn primary" type="button" data-tdr-save>Enregistrer la décision</button>
+      </div>
+    </article>`).join('');
+    list.querySelectorAll('[data-tdr-open]').forEach(button => button.addEventListener('click', async () => {
+      const card = button.closest('[data-tdr-card]');
+      const dossier = data.find(item => item.id === card.dataset.tdrCard);
+      if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(dossier.fichier_path || '')) {
+        return toast('Chemin du document invalide.', true);
+      }
+      const { data: signedFile, error: signedError } = await sb.storage.from(TDR_BUCKET).createSignedUrl(dossier.fichier_path, 120);
+      if (signedError || !signedFile?.signedUrl) return toast('Impossible d’ouvrir le document TDR.', true);
+      const link = document.createElement('a');
+      link.href = signedFile.signedUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.click();
+    }));
+    list.querySelectorAll('[data-tdr-save]').forEach(button => button.addEventListener('click', async () => {
+      const card = button.closest('[data-tdr-card]');
+      const dossierId = card.dataset.tdrCard;
+      const statut = card.querySelector('[data-tdr-status]').value;
+      const commentaire = card.querySelector('[data-tdr-comment]').value.trim();
+      if (['refuse', 'corrections_demandees'].includes(statut) && commentaire.length < 5) {
+        return toast('Ajoutez un commentaire d’au moins 5 caractères pour expliquer le refus ou les corrections.', true);
+      }
+      if (commentaire && commentaire.length < 5) return toast('Un commentaire doit contenir au moins 5 caractères.', true);
+      const { data: userData, error: userError } = await sb.auth.getUser();
+      if (userError || !userData?.user) return toast('Session expirée. Reconnectez-vous.', true);
+      button.disabled = true;
+      const { error: updateError } = await sb.from('tdr_dossiers').update({
+        statut,
+        commentaire_division: commentaire || null,
+        traite_le: statut === 'en_attente' ? null : new Date().toISOString(),
+        traite_par: statut === 'en_attente' ? null : userData.user.id
+      }).eq('id', dossierId);
+      button.disabled = false;
+      if (updateError) return toast('Impossible d’enregistrer la décision sur ce TDR.', true);
+      await audit('update_tdr_status', 'tdr_dossiers', dossierId, { statut });
+      toast('Décision enregistrée. La région la verra dans son espace.');
+      loadTdrAdmin();
     }));
   }
 
