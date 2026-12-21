@@ -610,21 +610,21 @@
       }
       const cont = document.getElementById("liste-tdr-region");
       if (!data?.length) {
-        cont.innerHTML = `<p class="text-sm text-violet-950/75">Vous n'avez pas encore envoyé de TDR.</p>`;
+        cont.innerHTML = `<p class="text-sm text-blue-950/75">Vous n'avez pas encore envoyé de TDR.</p>`;
         return;
       }
       cont.innerHTML = data.map(dossier => `
-        <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-2">
+        <article class="p-4 rounded-xl border border-blue-300 bg-white space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-bold text-violet-950">${escapeHtml(dossier.titre)}</h4>
+            <h4 class="font-bold text-blue-950">${escapeHtml(dossier.titre)}</h4>
             ${badgeTdrStatut(dossier.statut)}
           </div>
-          <p class="text-sm text-violet-950/80">District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
-          ${dossier.description ? `<p class="text-sm text-violet-950/80">${escapeHtml(dossier.description)}</p>` : ""}
+          <p class="text-sm text-blue-950/80">District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
+          ${dossier.description ? `<p class="text-sm text-blue-950/80">${escapeHtml(dossier.description)}</p>` : ""}
           ${dossier.commentaire_division ? `<p class="p-3 rounded-lg bg-amber-50 text-sm text-amber-950"><strong>Retour de la Division :</strong> ${escapeHtml(dossier.commentaire_division)}</p>` : ""}
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
-            <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">
+            <time class="text-xs text-blue-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
+            <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-blue-100 border border-blue-400 text-blue-950 text-xs font-semibold hover:bg-blue-200">
               Ouvrir mon PDF
             </button>
           </div>
@@ -656,25 +656,25 @@
           `<option value="${value}" ${dossier.statut === value ? "selected" : ""}>${meta.libelle}</option>`
         ).join("");
         return `
-          <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-3" data-id="${id}">
+          <article class="p-4 rounded-xl border border-blue-300 bg-white space-y-3" data-id="${id}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-bold text-violet-950">${escapeHtml(dossier.titre)}</h4>
-                <p class="text-sm text-violet-950/80">${escapeHtml(dossier.region)} • District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
+                <h4 class="font-bold text-blue-950">${escapeHtml(dossier.titre)}</h4>
+                <p class="text-sm text-blue-950/80">${escapeHtml(dossier.region)} • District : ${escapeHtml(dossier.district)}${dossier.groupe ? ` • Groupe : ${escapeHtml(dossier.groupe)}` : ""}</p>
               </div>
               ${badgeTdrStatut(dossier.statut)}
             </div>
-            ${dossier.description ? `<p class="text-sm text-violet-950/80">${escapeHtml(dossier.description)}</p>` : ""}
+            ${dossier.description ? `<p class="text-sm text-blue-950/80">${escapeHtml(dossier.description)}</p>` : ""}
             <div class="flex flex-col sm:flex-row gap-3">
-              <select data-tdr-status class="rounded-lg border border-violet-300 px-3 py-2 text-sm bg-white">${options}</select>
+              <select data-tdr-status class="rounded-lg border border-blue-300 px-3 py-2 text-sm bg-white">${options}</select>
               <input data-tdr-comment type="text" maxlength="1200" value="${escapeHtml(dossier.commentaire_division || "")}" placeholder="Retour à la région (obligatoire en cas de refus ou de corrections)"
-                class="flex-1 rounded-lg border border-violet-300 px-3 py-2 text-sm" />
+                class="flex-1 rounded-lg border border-blue-300 px-3 py-2 text-sm" />
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
+              <time class="text-xs text-blue-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
               <div class="flex gap-2">
-                <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">Ouvrir le PDF</button>
-                <button type="button" data-save-tdr class="px-3 py-2 rounded-lg bg-violet-900 text-white text-xs font-semibold hover:bg-violet-950">Enregistrer la décision</button>
+                <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-blue-100 border border-blue-400 text-blue-950 text-xs font-semibold hover:bg-blue-200">Ouvrir le PDF</button>
+                <button type="button" data-save-tdr class="px-3 py-2 rounded-lg bg-blue-900 text-white text-xs font-semibold hover:bg-blue-950">Enregistrer la décision</button>
               </div>
             </div>
           </article>
