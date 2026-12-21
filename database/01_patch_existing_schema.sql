@@ -12,7 +12,7 @@ WHERE lower(email) IN (
 )
 ON CONFLICT (user_id) DO NOTHING;
 
--- Si le propriétaire confirme que kohoherve50@gmail.com doit aussi être
+-- Si le propriétaire confirme que exple@gmail.com doit aussi être
 -- conseiller, ajouter séparément son compte avec :
 -- INSERT INTO public.conseillers(user_id) SELECT id FROM auth.users
 -- WHERE lower(email)='kohoherve50@gmail.com' ON CONFLICT(user_id) DO NOTHING;
