@@ -624,12 +624,15 @@
           ${dossier.commentaire_division ? `<p class="p-3 rounded-lg bg-amber-50 text-sm text-amber-950"><strong>Retour de la Division :</strong> ${escapeHtml(dossier.commentaire_division)}</p>` : ""}
           <div class="flex flex-wrap items-center justify-between gap-2">
             <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
-            <button type="button" onclick="ouvrirDocumentTdr('${escapeHtml(dossier.fichier_path)}')" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">
+            <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">
               Ouvrir mon PDF
             </button>
           </div>
         </article>
       `).join("");
+      cont.querySelectorAll("[data-tdr-path]").forEach(button => {
+        button.addEventListener("click", () => ouvrirDocumentTdr(button.dataset.tdrPath));
+      });
     }
 
     async function chargerTdrAdmin() {
@@ -653,7 +656,7 @@
           `<option value="${value}" ${dossier.statut === value ? "selected" : ""}>${meta.libelle}</option>`
         ).join("");
         return `
-          <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-3">
+          <article class="p-4 rounded-xl border border-violet-300 bg-white space-y-3" data-id="${id}">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 class="font-bold text-violet-950">${escapeHtml(dossier.titre)}</h4>
@@ -663,29 +666,36 @@
             </div>
             ${dossier.description ? `<p class="text-sm text-violet-950/80">${escapeHtml(dossier.description)}</p>` : ""}
             <div class="flex flex-col sm:flex-row gap-3">
-              <select id="tdr-statut-${id}" class="rounded-lg border border-violet-300 px-3 py-2 text-sm bg-white">${options}</select>
-              <input id="tdr-retour-${id}" type="text" maxlength="1200" value="${escapeHtml(dossier.commentaire_division || "")}" placeholder="Retour à la région (obligatoire en cas de refus ou de corrections)"
+              <select data-tdr-status class="rounded-lg border border-violet-300 px-3 py-2 text-sm bg-white">${options}</select>
+              <input data-tdr-comment type="text" maxlength="1200" value="${escapeHtml(dossier.commentaire_division || "")}" placeholder="Retour à la région (obligatoire en cas de refus ou de corrections)"
                 class="flex-1 rounded-lg border border-violet-300 px-3 py-2 text-sm" />
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <time class="text-xs text-violet-950/70">${dossier.cree_le ? new Date(dossier.cree_le).toLocaleString("fr-FR") : ""}</time>
               <div class="flex gap-2">
-                <button type="button" onclick="ouvrirDocumentTdr('${escapeHtml(dossier.fichier_path)}')" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">Ouvrir le PDF</button>
-                <button type="button" onclick="enregistrerDecisionTdr('${id}')" class="px-3 py-2 rounded-lg bg-violet-900 text-white text-xs font-semibold hover:bg-violet-950">Enregistrer la décision</button>
+                <button type="button" data-tdr-path="${escapeHtml(dossier.fichier_path)}" class="px-3 py-2 rounded-lg bg-violet-100 border border-violet-400 text-violet-950 text-xs font-semibold hover:bg-violet-200">Ouvrir le PDF</button>
+                <button type="button" data-save-tdr class="px-3 py-2 rounded-lg bg-violet-900 text-white text-xs font-semibold hover:bg-violet-950">Enregistrer la décision</button>
               </div>
             </div>
           </article>
         `;
       }).join("");
+      cont.querySelectorAll("[data-tdr-path]").forEach(button => {
+        button.addEventListener("click", () => ouvrirDocumentTdr(button.dataset.tdrPath));
+      });
+      cont.querySelectorAll("[data-save-tdr]").forEach(button => {
+        button.addEventListener("click", () => enregistrerDecisionTdr(button.closest("[data-id]")));
+      });
     }
 
-    async function enregistrerDecisionTdr(id) {
+    async function enregistrerDecisionTdr(card) {
       if (!roles.tdrReviewer) {
         afficherAlerte("Seuls les responsables autorisés peuvent modifier le statut d'un TDR.", "error");
         return;
       }
-      const statut = document.getElementById(`tdr-statut-${id}`).value;
-      const commentaire = document.getElementById(`tdr-retour-${id}`).value.trim();
+      const id = card.dataset.id;
+      const statut = card.querySelector("[data-tdr-status]").value;
+      const commentaire = card.querySelector("[data-tdr-comment]").value.trim();
       if (["refuse", "corrections_demandees"].includes(statut) && commentaire.length < 5) {
         afficherAlerte("Ajoutez un commentaire d'au moins 5 caractères pour expliquer le refus ou les corrections demandées.", "error");
         return;
@@ -996,8 +1006,6 @@
         const region = escapeHtml(ins.region);
         const district = escapeHtml(ins.district);
         const groupe = escapeHtml(ins.groupe);
-        const pathSafe = escapeHtml(ins.capture_path || "");
-
         // Le bouton WhatsApp n'apparaît qu'une fois l'inscription confirmée
         const boutonWhatsApp = ins.statut === "confirme"
           ? `<a href="${lienWhatsAppConfirmation(ins)}" target="_blank" rel="noopener noreferrer"
@@ -1026,7 +1034,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="voirCapture('${pathSafe}')"
+              <button type="button" data-capture-path="${escapeHtml(ins.capture_path || '')}"
                 class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold hover:bg-emerald-100">
                 Voir capture
               </button>
@@ -1043,6 +1051,9 @@
           </div>
         `;
       }).join("");
+      cont.querySelectorAll("[data-capture-path]").forEach(button => {
+        button.addEventListener("click", () => voirCapture(button.dataset.capturePath));
+      });
     }
 
     // ============================================================

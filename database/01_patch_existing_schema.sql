@@ -31,8 +31,9 @@ CREATE INDEX IF NOT EXISTS idx_inscriptions_statut_created
 CREATE INDEX IF NOT EXISTS idx_numeros_created
   ON public.numeros_officiels (created_at DESC);
 
--- 4) La vue reste accessible uniquement aux utilisateurs authentifiés,
--- et la RLS de inscriptions continue de filtrer les lignes.
+-- 4) La vue applique la RLS de la table sous-jacente comme l'appelant.
+ALTER VIEW public.totaux_formations SET (security_invoker = true);
+REVOKE ALL PRIVILEGES ON TABLE public.totaux_formations FROM PUBLIC, anon;
 GRANT SELECT ON public.totaux_formations TO authenticated;
 
 -- IMPORTANT : la limitation d'envoi dans localStorage du navigateur n'est

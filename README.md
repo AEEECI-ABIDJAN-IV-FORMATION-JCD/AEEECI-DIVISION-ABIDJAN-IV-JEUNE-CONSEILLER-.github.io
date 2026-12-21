@@ -53,6 +53,8 @@ Les migrations sont conçues pour être relancées, mais une sauvegarde préalab
 
 Déployer le dossier `FORMATION-DIVISION--ABIDJAN-IV-main` sur l'hébergement web en conservant les chemins relatifs. La page d'accueil est `index.html`; le portail public complémentaire est `portail.html`; l'administration se trouve dans `admin/`.
 
+GitHub Pages ne permet pas de définir des en-têtes HTTP personnalisés depuis les fichiers statiques. Le contrôle JavaScript anti-iframe de l'administration est une défense en profondeur; pour une protection garantie contre le clickjacking, utiliser un hébergement ou un proxy qui envoie `Content-Security-Policy: frame-ancestors 'none'` ou `X-Frame-Options: DENY`.
+
 Tester après déploiement :
 
 - `index.html` : formulaire, dépôt de capture, référence de suivi.
