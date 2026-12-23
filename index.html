@@ -21,6 +21,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     html { scroll-behavior: smooth; }
+    #main-navigation.is-collapsed { display: none !important; }
   </style>
 </head>
 <body class="bg-white text-emerald-950 min-h-screen flex flex-col">
@@ -39,16 +40,17 @@
         </div>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-2 text-sm">
+      <button id="menu-toggle" type="button" class="md:hidden px-3 py-2 rounded-lg border border-emerald-300/60 text-white font-semibold hover:bg-emerald-700 transition" aria-controls="main-navigation" aria-expanded="true">
+        <span aria-hidden="true">☰</span>
+        <span data-menu-label>Masquer le menu</span>
+      </button>
+      <nav id="main-navigation" aria-label="Navigation principale" class="w-full md:w-auto flex flex-wrap items-center gap-2 text-sm">
         <a href="#accueil" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Accueil</a>
         <a href="#inscription" class="px-3 py-1.5 rounded-lg bg-white text-emerald-900 font-semibold hover:bg-emerald-50 transition">S'inscrire</a>
         <a href="#suivi-inscription" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Suivi</a>
-        <a href="#tdr" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">TDR régionaux</a>
         <a href="#numeros" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Numéros</a>
         <a href="portail.html" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Actualités & activités</a>
-        <a href="#idees" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Boîte à idées</a>
         <a href="#admin" class="px-3 py-1.5 rounded-lg border border-emerald-300/60 text-white hover:bg-emerald-700 transition">Responsables</a>
-        <a href="#conseillers" class="px-3 py-1.5 rounded-lg border border-emerald-300/60 text-white hover:bg-emerald-700 transition">Conseillers</a>
         <a href="admin/" class="px-3 py-1.5 rounded-lg bg-amber-300 text-emerald-950 font-bold hover:bg-amber-200 transition">Administration complète</a>
       </nav>
     </div>
@@ -111,9 +113,6 @@
             </a>
             <a href="#numeros" class="px-5 py-3 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-semibold hover:bg-emerald-50 transition text-sm">
               Voir le numéro du trésorier
-            </a>
-            <a href="#idees" class="px-5 py-3 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-semibold hover:bg-emerald-50 transition text-sm">
-              Donner mon avis
             </a>
           </div>
         </div>
@@ -219,6 +218,14 @@
           <label class="block text-sm font-semibold text-emerald-950 mb-1" for="capture_file">Capture d'écran du paiement (JPEG, PNG, WEBP • réduite automatiquement) *</label>
           <input id="capture_file" name="capture_file" type="file" accept="image/jpeg,image/png,image/webp" required
             class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-900 file:font-semibold hover:file:bg-emerald-100" />
+          <div id="capture-preview" class="hidden mt-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex items-center gap-3">
+            <img id="capture-preview-image" alt="Aperçu de la capture de paiement" class="hidden w-20 h-20 rounded-lg object-cover bg-white" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-emerald-950">Fichier sélectionné</p>
+              <p id="capture-preview-name" class="text-xs text-emerald-800 break-all"></p>
+            </div>
+            <button id="capture-remove" type="button" class="px-3 py-2 rounded-lg border border-emerald-300 bg-white text-emerald-900 text-xs font-semibold hover:bg-emerald-100">Retirer</button>
+          </div>
         </div>
 
         <div class="sm:col-span-2 pt-2">
@@ -240,127 +247,6 @@
         <button class="rounded-xl bg-emerald-700 text-white font-semibold px-4 py-2.5 text-sm">Consulter mon dossier</button>
       </form>
       <div id="suivi-resultat" class="hidden mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm" aria-live="polite"></div>
-    </section>
-
-    <!-- 2 bis. BOÎTE À IDÉES -->
-    <section id="idees" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8">
-      <div class="flex justify-center mb-5">
-        <img src="assets/images/logo-division.jpg" alt="Forum Jeune - Association des Éclaireurs et Éclaireuses Évangéliques de Côte d’Ivoire" class="w-36 h-36 sm:w-44 sm:h-44 object-contain" />
-      </div>
-      <div class="mb-6 space-y-2">
-        <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
-          #DIVISIONIV • #JEUNECONSEILLERDIVISIONNAIRE • #PROXIMITE
-        </span>
-        <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Boîte à idées des jeunes de la division</h2>
-        <p class="text-sm text-emerald-900/75">
-          Tu peux envoyer tes recommandations à tout moment. Ton nom, ton groupe et ton district sont facultatifs : tu peux t'exprimer librement.
-        </p>
-      </div>
-
-      <form id="form-recommandation" class="space-y-7" novalidate>
-        <!-- Honeypot anti-bot (ne pas supprimer) -->
-        <input type="text" id="site_web_cache_2" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-        <!-- Section 1 : Toi -->
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Section 1 : Toi (facultatif)</p>
-          <div class="grid sm:grid-cols-3 gap-3">
-            <input id="reco_nom" type="text" maxlength="120" placeholder="Ton nom (facultatif)"
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            <input id="reco_groupe" type="text" maxlength="80" placeholder="Ton groupe (facultatif)"
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            <input id="reco_district" type="text" maxlength="60" placeholder="Ton district (facultatif)"
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Section 2 : Rencontres divisionnaires -->
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Section 2 : Des rencontres divisionnaires *</p>
-          <p class="text-sm font-semibold text-emerald-950">À quel rythme souhaites-tu des rencontres divisionnaires ?</p>
-          <div class="flex flex-wrap gap-2">
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="rencontres_frequence" value="Chaque mois" class="w-4 h-4 accent-emerald-700" />
-              <span>Chaque mois</span>
-            </label>
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="rencontres_frequence" value="Pendant les vacances seulement" class="w-4 h-4 accent-emerald-700" />
-              <span>Pendant les vacances seulement</span>
-            </label>
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="rencontres_frequence" value="Chaque trimestre" class="w-4 h-4 accent-emerald-700" />
-              <span>Chaque trimestre</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Section 3 : Formation -->
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Section 3 : Formation *</p>
-          <p class="text-sm font-semibold text-emerald-950">Quelle formation t'intéresse ? (plusieurs choix possibles)</p>
-          <div id="options-formations" class="flex flex-wrap gap-2"></div>
-          <input id="formation_autre" type="text" maxlength="120" placeholder="Autre formation : précise ici"
-            class="hidden w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-
-        <!-- Section 4 : Difficultés -->
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Section 4 : Difficultés *</p>
-          <p class="text-sm font-semibold text-emerald-950">Qu'est-ce qui t'empêche de participer davantage ? (plusieurs choix possibles)</p>
-          <div id="options-difficultes" class="flex flex-wrap gap-2"></div>
-          <input id="difficulte_autre" type="text" maxlength="120" placeholder="Autre difficulté : précise ici"
-            class="hidden w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-
-          <p class="text-sm font-semibold text-emerald-950 pt-2">Te sens-tu écouté dans ton groupe ?</p>
-          <div class="flex flex-wrap gap-2">
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="ecoute_groupe" value="OUI" class="w-4 h-4 accent-emerald-700" />
-              <span>Oui</span>
-            </label>
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="ecoute_groupe" value="UN PEU" class="w-4 h-4 accent-emerald-700" />
-              <span>Un peu</span>
-            </label>
-            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm cursor-pointer hover:bg-emerald-50">
-              <input type="radio" name="ecoute_groupe" value="NON" class="w-4 h-4 accent-emerald-700" />
-              <span>Non</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Section 5 : Tes idées -->
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">Section 5 : Tes idées *</p>
-          <div>
-            <label class="block text-sm font-semibold text-emerald-950 mb-1" for="idee_projet">
-              Une idée de projet ou d'activité que tu veux que la division réalise
-            </label>
-            <textarea id="idee_projet" rows="4" maxlength="1000" placeholder="Écris ton idée ici..."
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-emerald-950 mb-1" for="message_responsables">
-              Un message pour les responsables de la division
-            </label>
-            <textarea id="message_responsables" rows="4" maxlength="1500" placeholder="Écris ton message ici..."
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
-          </div>
-        </div>
-
-        <button id="btn-submit-reco" type="submit"
-          class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 text-white font-semibold hover:bg-emerald-800 disabled:opacity-50 transition text-sm">
-          Envoyer ma recommandation
-        </button>
-      </form>
-
-      <div id="merci-recommandation" class="hidden text-center space-y-3 py-6">
-        <p class="text-xl sm:text-2xl font-extrabold text-emerald-900">Merci ! Ta voix aide à construire une meilleure division. Toujours prêt !</p>
-        <p class="text-sm font-bold text-emerald-700">#DIVISIONIV &nbsp; #JEUNECONSEILLERDIVISIONNAIRE &nbsp; #PROXIMITE</p>
-        <button type="button" onclick="nouvelleRecommandation()"
-          class="px-5 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-semibold hover:bg-emerald-50 text-sm">
-          Envoyer une autre recommandation
-        </button>
-      </div>
     </section>
 
     <!-- 3. RÉPERTOIRE DES NUMÉROS -->
@@ -387,80 +273,6 @@
             + Enregistrer le numéro
           </button>
         </form>
-      </div>
-    </section>
-
-    <!-- Dépôt et suivi des TDR régionaux -->
-    <section id="tdr" class="bg-blue-50 rounded-2xl border border-blue-400 shadow-sm p-6 sm:p-8 space-y-6">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-bold text-blue-950">Espace régional — TDR</h2>
-        <p class="text-sm text-blue-950/80 mt-1">Connectez-vous avec le compte de votre région pour transmettre un TDR PDF et suivre la décision de la Division.</p>
-      </div>
-
-      <form id="form-login-tdr" class="max-w-md space-y-3 bg-blue-100 p-5 rounded-xl border border-blue-300">
-        <p class="text-sm font-bold text-blue-950">Connexion région</p>
-        <input id="login-email-tdr" type="email" required maxlength="120" placeholder="Email du compte régional"
-          class="w-full rounded-xl border border-blue-300 px-3.5 py-2 text-sm bg-white" />
-        <input id="login-password-tdr" type="password" required maxlength="100" placeholder="Mot de passe"
-          class="w-full rounded-xl border border-blue-300 px-3.5 py-2 text-sm bg-white" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-950 text-white font-semibold text-sm hover:bg-blue-900">
-          Se connecter
-        </button>
-        <p class="text-xs text-blue-950/80">Les comptes région sont créés par la Division. Contactez un responsable pour obtenir le vôtre.</p>
-      </form>
-
-      <div id="tdr-role-refus" class="hidden p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-medium">
-        Ce compte n'est pas associé à une région. Contactez un responsable de la division.
-      </div>
-
-      <div id="tdr-dashboard" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm font-bold text-blue-950">Région : <span id="tdr-region-nom"></span></p>
-          <button type="button" onclick="deconnexionAdmin()" class="px-4 py-2 rounded-xl bg-blue-100 border border-blue-400 text-blue-950 text-sm font-semibold hover:bg-blue-200">
-            Se déconnecter
-          </button>
-        </div>
-
-        <form id="form-tdr" class="grid sm:grid-cols-2 gap-4 p-5 rounded-xl border border-blue-300 bg-blue-100">
-          <div class="sm:col-span-2">
-            <label for="tdr-titre" class="block text-sm font-semibold text-blue-950 mb-1">Titre du TDR *</label>
-            <input id="tdr-titre" type="text" required minlength="3" maxlength="160" placeholder="Ex. : TDR de la sortie régionale"
-              class="w-full rounded-xl border border-blue-300 bg-white px-3.5 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label for="tdr-district" class="block text-sm font-semibold text-blue-950 mb-1">District concerné *</label>
-            <input id="tdr-district" type="text" required minlength="2" maxlength="100" placeholder="Nom du district"
-              class="w-full rounded-xl border border-blue-300 bg-white px-3.5 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label for="tdr-groupe" class="block text-sm font-semibold text-blue-950 mb-1">Groupe concerné</label>
-            <input id="tdr-groupe" type="text" minlength="2" maxlength="120" placeholder="Facultatif"
-              class="w-full rounded-xl border border-blue-300 bg-white px-3.5 py-2.5 text-sm" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="tdr-description" class="block text-sm font-semibold text-blue-950 mb-1">Note à la Division</label>
-            <textarea id="tdr-description" rows="3" maxlength="1500" placeholder="Précisions utiles (facultatif)"
-              class="w-full rounded-xl border border-blue-300 bg-white px-3.5 py-2.5 text-sm"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <label for="tdr-fichier" class="block text-sm font-semibold text-blue-950 mb-1">Document TDR (PDF, 10 Mo maximum) *</label>
-            <input id="tdr-fichier" type="file" accept="application/pdf,.pdf" required
-              class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-100 file:text-blue-950 file:font-semibold" />
-          </div>
-          <div class="sm:col-span-2">
-            <button id="btn-submit-tdr" type="submit" class="px-5 py-2.5 rounded-xl bg-blue-900 text-white font-semibold text-sm hover:bg-blue-950 disabled:opacity-50">
-              Envoyer le TDR à la Division
-            </button>
-          </div>
-        </form>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="font-bold text-blue-950">Mes TDR envoyés</h3>
-          <button type="button" onclick="chargerTdrRegion()" class="px-3 py-2 rounded-lg border border-blue-400 bg-blue-100 text-blue-950 text-sm font-semibold hover:bg-blue-200">
-            Actualiser
-          </button>
-        </div>
-        <div id="liste-tdr-region" class="space-y-3"></div>
       </div>
     </section>
 
@@ -525,58 +337,8 @@
         <div id="liste-inscriptions" class="space-y-3"></div>
       </div>
 
-      <div id="tdr-admin-dashboard" class="hidden space-y-4 border-t border-blue-200 pt-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-bold text-blue-950">Examen des TDR régionaux</h3>
-            <p class="text-sm text-blue-950/80">Consultez les documents et indiquez votre décision à la région.</p>
-          </div>
-          <button type="button" onclick="chargerTdrAdmin()" class="px-3 py-2 rounded-lg border border-blue-400 bg-blue-100 text-blue-950 text-sm font-semibold hover:bg-blue-200">
-            Actualiser les TDR
-          </button>
-        </div>
-        <div id="liste-tdr-admin" class="space-y-3"></div>
-      </div>
     </section>
 
-    <!-- 5. ESPACE DES JEUNES CONSEILLERS DIVISIONNAIRES -->
-    <section id="conseillers" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Espace des jeunes conseillers divisionnaires</h2>
-          <p class="text-sm text-emerald-900/75">Connexion réservée : consultation des recommandations envoyées par les jeunes de la division.</p>
-        </div>
-        <button id="btn-deconnexion-conseiller" onclick="deconnexionAdmin()" class="hidden px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold hover:bg-emerald-100">
-          Se déconnecter
-        </button>
-      </div>
-
-      <form id="form-login-conseiller" class="max-w-md space-y-3 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200">
-        <p class="text-sm font-bold text-emerald-950">Connexion conseiller</p>
-        <input id="login-email-conseiller" type="email" required maxlength="120" placeholder="Email"
-          class="w-full rounded-xl border border-emerald-200 px-3.5 py-2 text-sm bg-white" />
-        <input id="login-password-conseiller" type="password" required maxlength="100" placeholder="Mot de passe"
-          class="w-full rounded-xl border border-emerald-200 px-3.5 py-2 text-sm bg-white" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-semibold text-sm hover:bg-emerald-900">
-          Se connecter
-        </button>
-      </form>
-
-      <div id="conseillers-refus" class="hidden p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-sm font-medium">
-        Ce compte n'est pas autorisé à consulter les recommandations. Contactez un responsable de la division.
-      </div>
-
-      <div id="conseillers-dashboard" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm font-bold text-emerald-950">Recommandations reçues : <span id="total-recommandations">0</span></p>
-          <button type="button" onclick="chargerRecommandations()" class="px-3 py-2 rounded-lg border border-emerald-200 bg-white text-emerald-900 text-sm font-semibold hover:bg-emerald-50">
-            Actualiser
-          </button>
-        </div>
-        <div id="stats-recommandations" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        <div id="liste-recommandations" class="space-y-3"></div>
-      </div>
-    </section>
   </main>
 
   <!-- Modale capture -->
@@ -597,6 +359,62 @@
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const menuButton = document.getElementById("menu-toggle");
+      const menu = document.getElementById("main-navigation");
+      if (menuButton && menu) {
+        const setMenuOpen = (open) => {
+          menu.classList.toggle("is-collapsed", !open);
+          menuButton.setAttribute("aria-expanded", String(open));
+          menuButton.querySelector("[data-menu-label]").textContent = open ? "Masquer le menu" : "Afficher le menu";
+        };
+        menuButton.addEventListener("click", () => {
+          setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+        });
+        menu.addEventListener("click", (event) => {
+          if (event.target.closest("a[href^='#']")) setMenuOpen(false);
+        });
+        window.addEventListener("resize", () => {
+          if (window.innerWidth >= 768) setMenuOpen(true);
+        });
+      }
+
+      const fileInput = document.getElementById("capture_file");
+      const preview = document.getElementById("capture-preview");
+      const previewImage = document.getElementById("capture-preview-image");
+      const previewName = document.getElementById("capture-preview-name");
+      const removeButton = document.getElementById("capture-remove");
+      let previewUrl = "";
+
+      const clearPreview = () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = "";
+        previewImage.removeAttribute("src");
+        previewImage.classList.add("hidden");
+        preview.classList.add("hidden");
+        previewName.textContent = "";
+      };
+
+      fileInput.addEventListener("change", () => {
+        clearPreview();
+        const file = fileInput.files[0];
+        if (!file) return;
+        previewName.textContent = `${file.name} (${Math.ceil(file.size / 1024)} Ko)`;
+        preview.classList.remove("hidden");
+        if (["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          previewUrl = URL.createObjectURL(file);
+          previewImage.src = previewUrl;
+          previewImage.classList.remove("hidden");
+        }
+      });
+
+      removeButton.addEventListener("click", () => {
+        fileInput.value = "";
+        clearPreview();
+      });
+    })();
+  </script>
   <script src="assets/js/main.js" defer></script>
 
 </html>
