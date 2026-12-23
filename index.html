@@ -1,97 +1,421 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://graph.facebook.com; base-uri 'self'; form-action 'self'">
-  <link rel="icon" type="image/png" href="../assets/images/nouvelle-image.png">
-  <script src="../assets/js/frame-guard.js"></script>
-  <title>Administration — Division Abidjan IV</title>
-  <link rel="stylesheet" href="../assets/css/admin.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="assets/images/nouvelle-image.png" />
+  <title>Division Abidjan IV — Portail officiel</title>
+
+  <!-- Content Security Policy (renforce la sécurité) -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com;
+    img-src 'self' data: blob: https:;
+    connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+    base-uri 'self';
+    form-action 'self';
+  ">
+
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="../assets/js/admin.js" defer></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    #main-navigation.is-collapsed { display: none !important; }
+  </style>
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="../index.html"><span class="brand-mark"><img src="../assets/images/nouvelle-image.png" alt="Logo officiel de la Division Abidjan IV"></span><span><b>Division Abidjan IV</b><small>Portail de gestion</small></span></a>
-      <div class="side-label">ESPACE ADMINISTRATIF</div>
-      <nav id="side-nav" aria-label="Navigation administration">
-        <button class="nav-item active" data-view="overview">▦ <span>Vue générale</span></button>
-        <button class="nav-item" data-view="formations">▤ <span>Formations & inscriptions</span></button>
-        <button class="nav-item" data-view="tdr">▱ <span>TDR régionaux</span></button>
-        <button class="nav-item" data-view="members">♙ <span>Membres</span></button>
-        <button class="nav-item" data-view="payments">₣ <span>Paiements</span></button>
-        <button class="nav-item" data-view="attendance">☑ <span>Présences</span></button>
-        <button class="nav-item" data-view="certificates">✧ <span>Certificats</span></button>
-        <button class="nav-item" data-view="news">▧ <span>Actualités</span></button>
-        <button class="nav-item" data-view="events">▦ <span>Calendrier</span></button>
-        <button class="nav-item" data-view="documents">▱ <span>Documents</span></button>
-        <button class="nav-item" data-view="ideas">✎ <span>Boîte à idées</span></button>
-        <button class="nav-item" data-view="roles" data-min-role="super_admin">♜ <span>Rôles & accès</span></button>
-        <button class="nav-item" data-view="audit">◷ <span>Journal d'activité</span></button>
-      </nav>
-      <div class="sidebar-bottom"><a href="../index.html">← Retour au site public</a><button id="logout-btn" class="logout">Se déconnecter</button></div>
-    </aside>
+<body class="bg-white text-emerald-950 min-h-screen flex flex-col">
 
-    <main class="main-area">
-      <header class="topbar"><div><p class="eyebrow">ASSOCIATION DES ÉCLAIREURS ET ÉCLAIREUSES ÉVANGÉLIQUES DE CÔTE D’IVOIRE</p><h1 id="view-title">Vue générale</h1></div><div class="user-chip"><span class="online-dot"></span><span id="user-email">Session non ouverte</span></div></header>
-
-      <section id="login-panel" class="login-wrap">
-        <div class="login-card"><div class="brand-mark large"><img src="../assets/images/nouvelle-image.png" alt="Logo officiel de la Division Abidjan IV"></div><p class="eyebrow">ACCÈS SÉCURISÉ</p><h2>Administration de la Division</h2><p class="muted">Connectez-vous avec un compte autorisé par le super administrateur.</p>
-          <form id="login-form"><label>Adresse e-mail<input id="login-email" type="email" autocomplete="username" required maxlength="160"></label><label>Mot de passe<input id="login-password" type="password" autocomplete="current-password" required maxlength="200"></label><button class="btn primary" type="submit">Se connecter</button><p id="login-error" class="form-error" role="alert"></p></form>
+  <!-- En-tête & Navigation -->
+  <header class="bg-emerald-800 text-white sticky top-0 z-30 shadow-sm border-b border-emerald-700">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-white text-emerald-800 font-extrabold flex items-center justify-center shadow shrink-0 overflow-hidden border-2 border-emerald-200 relative">
+          <img id="logo-header" src="" alt="Logo de la Division Abidjan IV" class="hidden w-full h-full object-cover" />
+          <span id="logo-header-fallback" class="text-xs font-black tracking-tight">ABJ IV</span>
         </div>
-      </section>
-
-      <section id="denied-panel" class="panel hidden"><h2>Accès non autorisé</h2><p>Votre compte est authentifié, mais aucun rôle administratif ne lui a été attribué. Contactez le super administrateur.</p></section>
-
-      <div id="workspace" class="workspace hidden">
-        <section class="view active" id="view-overview">
-          <div class="welcome-row"><div><h2>Bonjour, bienvenue dans votre espace.</h2><p class="muted">Voici un aperçu des activités de la Division Abidjan IV.</p></div><button class="btn ghost" id="refresh-overview">↻ Actualiser</button></div>
-          <div class="stats-grid" id="stats-grid"><article class="stat-card"><span>Inscriptions</span><strong>—</strong><small>Données Supabase</small></article><article class="stat-card"><span>Membres</span><strong>—</strong><small>Répertoire</small></article><article class="stat-card"><span>Formations</span><strong>—</strong><small>Catalogue</small></article><article class="stat-card"><span>Événements à venir</span><strong>—</strong><small>Calendrier</small></article></div>
-          <div class="panel"><div class="panel-heading"><div><h3>Notifications WhatsApp en attente</h3><p class="muted">Envoi via WhatsApp Business Platform après configuration du serveur.</p></div><button class="btn primary" id="send-whatsapp-btn">Traiter la file WhatsApp</button></div><p class="muted" id="whatsapp-status">Les messages sont ajoutés à la file lors de la confirmation ou du refus d’une inscription.</p></div><div class="content-grid"><article class="panel"><div class="panel-heading"><div><h3>Accès rapides</h3><p class="muted">Gérer les activités courantes</p></div></div><div class="quick-grid"><button data-go="formations">Gérer les formations</button><button data-go="members">Ajouter un membre</button><button data-go="attendance">Faire l'appel</button><button data-go="news">Publier une actualité</button><button data-go="events">Ajouter un événement</button><button data-go="documents">Déposer un document</button></div></article><article class="panel"><div class="panel-heading"><div><h3>À retenir</h3><p class="muted">Sécurité et organisation</p></div></div><ul class="check-list"><li>Les paiements sont vérifiés manuellement.</li><li>Les justificatifs restent dans un stockage privé.</li><li>Les droits sont contrôlés par Supabase RLS.</li><li>Les notifications WhatsApp nécessitent une configuration Meta côté serveur.</li></ul></article></div>
-        </section>
-
-        <section class="view" id="view-formations"><div class="section-intro"><div><h2>Formations & inscriptions</h2><p class="muted">Catalogue des formations et suivi des candidatures.</p></div><button class="btn ghost" data-action="reload-inscriptions">Actualiser</button></div><div class="panel"><form id="formation-form" class="form-row"><label>Nom de la formation<input id="formation-name" required maxlength="80" placeholder="Ex. Degré 2"></label><button class="btn primary">Ajouter la formation</button></form><div id="formations-list" class="data-list"></div></div><div class="panel"><div class="toolbar"><input id="inscription-search" placeholder="Rechercher un candidat ou téléphone…"><select id="inscription-status"><option value="">Tous les statuts</option><option value="en_attente">En attente</option><option value="confirme">Confirmé</option><option value="refuse">Refusé</option></select><button class="btn ghost" data-action="reload-inscriptions">Recharger</button></div><div class="table-wrap"><table><thead><tr><th>Candidat</th><th>Formation</th><th>Montant</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="inscriptions-table"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div></div></section>
-
-        <section class="view" id="view-members"><div class="section-intro"><div><h2>Gestion des membres</h2><p class="muted">Répertoire administratif des membres de la division.</p></div></div><div class="panel"><form id="member-form" class="form-grid"><label>Nom complet<input id="member-name" required maxlength="120"></label><label>UUID compte Auth (facultatif)<input id="member-auth-id" maxlength="36" placeholder="Lier un compte membre"></label><label>Téléphone<input id="member-phone" maxlength="20"></label><label>E-mail<input id="member-email" type="email" maxlength="160"></label><label>Région<input id="member-region" maxlength="80"></label><label>District<input id="member-district" maxlength="80"></label><label>Groupe<input id="member-group" maxlength="100"></label><label>Statut<select id="member-status"><option value="actif">Actif</option><option value="inactif">Inactif</option><option value="ancien">Ancien membre</option></select></label><button class="btn primary">Enregistrer le membre</button></form></div><div class="panel"><div class="toolbar"><input id="member-search" placeholder="Rechercher un membre…"><button class="btn ghost" data-action="reload-members">Actualiser</button></div><div class="table-wrap"><table><thead><tr><th>Nom</th><th>Contact</th><th>Groupe</th><th>Statut</th><th></th></tr></thead><tbody id="members-table"></tbody></table></div></div></section>
-
-        <section class="view" id="view-payments"><div class="section-intro"><div><h2>Paiements</h2><p class="muted">Contrôle manuel des justificatifs et suivi des montants confirmés.</p></div><button class="btn ghost" data-action="reload-inscriptions">Actualiser</button></div><div class="panel"><div class="notice">Une capture n'est pas une preuve suffisante à elle seule. Le trésorier doit vérifier la réception effective avant confirmation.</div><div class="table-wrap"><table><thead><tr><th>Candidat</th><th>Moyen</th><th>Déclaré</th><th>Confirmé</th><th>Statut</th><th>Justificatif</th></tr></thead><tbody id="payments-table"></tbody></table></div></div></section>
-
-        <section class="view tdr-view" id="view-tdr">
-          <div class="section-intro">
-            <div>
-              <h2>Examen des TDR régionaux</h2>
-              <p class="muted">Consultez les documents soumis et transmettez une décision à la région.</p>
-            </div>
-            <button class="btn ghost" id="tdr-refresh">Actualiser</button>
-          </div>
-          <div id="tdr-list" class="data-list">
-            <p class="muted">Chargement des TDR…</p>
-          </div>
-        </section>
-
-        <section class="view" id="view-attendance"><div class="section-intro"><div><h2>Présences</h2><p class="muted">Créer une séance et enregistrer les participants.</p></div></div><div class="panel"><form id="session-form" class="form-grid"><label>Intitulé de la séance<input id="session-title" required maxlength="140" placeholder="Formation Degré 2 — Jour 1"></label><label>Date et heure<input id="session-date" type="datetime-local" required></label><label>Lieu<input id="session-location" maxlength="160"></label><button class="btn primary">Créer la séance</button></form></div><div class="panel"><form id="attendance-form" class="form-grid"><label>Séance<select id="attendance-session" required></select></label><label>Nom du participant<input id="attendance-name" required maxlength="120"></label><label>Statut<select id="attendance-status"><option value="present">Présent</option><option value="absent">Absent</option><option value="excuse">Excusé</option><option value="retard">En retard</option></select></label><label>Observation<input id="attendance-note" maxlength="250"></label><button class="btn primary">Enregistrer la présence</button></form><div id="attendance-list" class="data-list"></div></div></section>
-
-        <section class="view" id="view-certificates"><div class="section-intro"><div><h2>Certificats</h2><p class="muted">Enregistrer une délivrance et imprimer un certificat nominatif.</p></div></div><div class="panel"><form id="certificate-form" class="form-grid"><label>Nom du bénéficiaire<input id="certificate-name" required maxlength="120"></label><label>Formation<input id="certificate-course" required maxlength="140"></label><label>Date de délivrance<input id="certificate-date" type="date" required></label><label>Signataire / fonction<input id="certificate-signer" maxlength="120" placeholder="Responsable divisionnaire"></label><button class="btn primary">Créer le certificat</button></form></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>N° certificat</th><th>Bénéficiaire</th><th>Formation</th><th>Date</th><th>Actions</th></tr></thead><tbody id="certificates-table"></tbody></table></div></div></section>
-
-        <section class="view" id="view-news"><div class="section-intro"><div><h2>Actualités</h2><p class="muted">Publier les nouvelles et annonces officielles.</p></div></div><div class="panel"><form id="news-form" class="form-grid"><label>Titre<input id="news-title" required maxlength="180"></label><label>Résumé<input id="news-excerpt" maxlength="300"></label><label class="full">Contenu<textarea id="news-content" rows="5" required maxlength="12000"></textarea></label><label>Publication<select id="news-status"><option value="draft">Brouillon</option><option value="published">Publier</option></select></label><button class="btn primary">Enregistrer l'actualité</button></form></div><div id="news-list" class="data-list"></div></section>
-
-        <section class="view" id="view-events"><div class="section-intro"><div><h2>Calendrier</h2><p class="muted">Planifier les réunions, formations et activités divisionnaires.</p></div></div><div class="panel"><form id="event-form" class="form-grid"><label>Titre<input id="event-title" required maxlength="180"></label><label>Lieu<input id="event-location" maxlength="180"></label><label>Date de début<input id="event-start" type="datetime-local" required></label><label>Date de fin<input id="event-end" type="datetime-local"></label><label>Visibilité<select id="event-visibility"><option value="public">Publique</option><option value="members">Membres</option><option value="staff">Responsables</option></select></label><label class="full">Description<textarea id="event-description" rows="3" maxlength="3000"></textarea></label><button class="btn primary">Ajouter à l'agenda</button></form></div><div id="events-list" class="data-list"></div></section>
-
-        <section class="view" id="view-documents"><div class="section-intro"><div><h2>Documents</h2><p class="muted">Bibliothèque documentaire avec accès contrôlé.</p></div></div><div class="panel"><form id="document-form" class="form-grid"><label>Titre<input id="document-title" required maxlength="180"></label><label>Catégorie<input id="document-category" maxlength="80" placeholder="Guide, règlement, rapport…"></label><label>Visibilité<select id="document-visibility"><option value="public">Public</option><option value="members">Membres</option><option value="staff">Responsables</option></select></label><label>Fichier<input id="document-file" type="file" required></label><label class="full">Description<textarea id="document-description" rows="2" maxlength="1000"></textarea></label><button class="btn primary">Téléverser le document</button></form></div><div id="documents-list" class="data-list"></div></section>
-
-        <section class="view" id="view-ideas"><div class="section-intro"><div><h2>Boîte à idées</h2><p class="muted">Consultation des recommandations. Les responsables autorisés et les conseillers peuvent y accéder.</p></div><button class="btn ghost" data-action="reload-ideas">Actualiser</button></div><div id="ideas-list" class="data-list"></div></section>
-
-        <section class="view" id="view-roles"><div class="section-intro"><div><h2>Rôles & accès</h2><p class="muted">Attribuer un rôle à un utilisateur Supabase existant à partir de son UUID.</p></div></div><div class="panel"><div class="notice warning">N'attribuez un rôle qu'à une personne identifiée et autorisée par la division. Ne partagez jamais de clé service_role.</div><form id="role-form" class="form-row"><label>UUID utilisateur<input id="role-user-id" required maxlength="36" placeholder="UUID depuis Supabase Auth"></label><label>Rôle<select id="role-name"><option value="administrator">Administrateur</option><option value="secretary">Secrétaire</option><option value="treasurer">Trésorier</option><option value="training_manager">Responsable formation</option><option value="codifor">CODIFOR — accès TDR uniquement</option><option value="counselor">Conseiller</option><option value="member_manager">Gestionnaire membres</option><option value="super_admin">Super administrateur</option></select></label><button class="btn primary">Attribuer le rôle</button></form><div id="roles-list" class="data-list"></div></div></section>
-
-        <section class="view" id="view-audit"><div class="section-intro"><div><h2>Journal d'activité</h2><p class="muted">Historique des opérations enregistrées par les modules administratifs.</p></div><button class="btn ghost" data-action="reload-audit">Actualiser</button></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Objet</th><th>Détails</th></tr></thead><tbody id="audit-table"></tbody></table></div></div></section>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-emerald-100 font-semibold">Scoutisme • Abidjan</p>
+          <p class="font-bold text-base sm:text-lg leading-tight text-white">Division Abidjan IV</p>
+        </div>
       </div>
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    </main>
+
+      <button id="menu-toggle" type="button" class="md:hidden px-3 py-2 rounded-lg border border-emerald-300/60 text-white font-semibold hover:bg-emerald-700 transition" aria-controls="main-navigation" aria-expanded="true">
+        <span aria-hidden="true">☰</span>
+        <span data-menu-label>Masquer le menu</span>
+      </button>
+      <nav id="main-navigation" aria-label="Navigation principale" class="w-full md:w-auto flex flex-wrap items-center gap-2 text-sm">
+        <a href="#accueil" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Accueil</a>
+        <a href="#inscription" class="px-3 py-1.5 rounded-lg bg-white text-emerald-900 font-semibold hover:bg-emerald-50 transition">S'inscrire</a>
+        <a href="#suivi-inscription" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Suivi</a>
+        <a href="#numeros" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Numéros</a>
+        <a href="portail.html" class="px-3 py-1.5 rounded-lg text-white hover:bg-emerald-700 transition">Actualités & activités</a>
+        <a href="#admin" class="px-3 py-1.5 rounded-lg border border-emerald-300/60 text-white hover:bg-emerald-700 transition">Responsables</a>
+        <a href="admin/" class="px-3 py-1.5 rounded-lg bg-amber-300 text-emerald-950 font-bold hover:bg-amber-200 transition">Administration complète</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Bannière de notification -->
+  <div id="alerte-globale" class="hidden max-w-6xl w-full mx-auto px-4 pt-4">
+    <div id="alerte-box" class="p-4 rounded-xl border text-sm font-medium flex items-start justify-between gap-3">
+      <span id="alerte-texte"></span>
+      <button type="button" onclick="cacherAlerte()" class="font-bold px-2">✕</button>
+    </div>
   </div>
-  <div id="certificate-print" class="certificate-print hidden"></div>
-</body>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-10">
+
+    <!-- 1. PAGE D'ACCUEIL -->
+    <section id="accueil" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8">
+      <div class="grid md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-2 space-y-4">
+          <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
+            Portail officiel des formations
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-emerald-950 leading-tight uppercase">
+            Association des Éclaireurs et Éclaireuses Évangéliques de Côte d’Ivoire
+          </h1>
+          <p class="text-lg sm:text-xl font-bold text-emerald-800">
+            Bienvenue sur la page de la Division Abidjan IV
+          </p>
+          <p class="text-emerald-900/80 text-sm sm:text-base leading-relaxed">
+            Inscrivez-vous facilement aux formations de la division, effectuez votre paiement directement au numéro du trésorier hors site, saisissez le montant envoyé avec votre capture d'écran et recevez votre confirmation d'admissibilité sur WhatsApp.
+          </p>
+
+          <!-- Moyens de paiement acceptés -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wide text-emerald-800">
+              Moyens de paiement acceptés (hors site, vers le trésorier) :
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-950 text-xs font-bold">Wave</span>
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-950 text-xs font-bold">Orange Money</span>
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-950 text-xs font-bold">MTN MoMo</span>
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-950 text-xs font-bold">Moov Money</span>
+              <span class="px-3 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-950 text-xs font-bold">Trésorier (espèces / direct)</span>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800 mb-2">
+              Choisissez une formation pour la présélectionner :
+            </p>
+            <div id="apercu-formations" class="flex flex-wrap gap-2"></div>
+            <div id="detail-formation-active" class="mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
+              Sélectionnez une formation ci-dessus. Le montant envoyé est à saisir directement dans le formulaire selon la formation.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#inscription" class="px-5 py-3 rounded-xl bg-emerald-700 text-white font-semibold hover:bg-emerald-800 transition text-sm">
+              Remplir le formulaire d'inscription
+            </a>
+            <a href="#numeros" class="px-5 py-3 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-semibold hover:bg-emerald-50 transition text-sm">
+              Voir le numéro du trésorier
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-emerald-800 text-white rounded-2xl p-6 flex flex-col items-center text-center space-y-4 border border-emerald-700">
+          <div class="w-28 h-28 rounded-full bg-white text-emerald-800 flex flex-col items-center justify-center shadow-md border-4 border-emerald-200 overflow-hidden">
+            <img id="logo-accueil" src="" alt="Logo officiel de la Division Abidjan IV" class="hidden w-full h-full object-cover" />
+            <div id="logo-accueil-fallback" class="flex flex-col items-center justify-center">
+              <span class="text-xl font-black">ABJ IV</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest">Division</span>
+            </div>
+          </div>
+          <div>
+            <p class="font-bold text-base text-white">Parcours en 4 étapes</p>
+            <ol class="text-left text-xs text-emerald-50 space-y-2 mt-3 list-decimal list-inside">
+              <li>Paiement au numéro du trésorier (hors site).</li>
+              <li>Formulaire + montant envoyé + capture d'écran.</li>
+              <li>Vérification par les responsables de la division.</li>
+              <li>Confirmation d'admissibilité envoyée sur WhatsApp.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FORMULAIRE D'INSCRIPTION -->
+    <section id="inscription" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8">
+      <div class="mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Formulaire d'inscription à une formation</h2>
+        <p class="text-sm text-emerald-900/75 mt-1">
+          Paiement hors site via <strong>Wave, Orange Money, MTN MoMo, Moov Money ou Trésorier</strong>. Indiquez le moyen utilisé, le montant envoyé et joignez votre capture.
+        </p>
+      </div>
+
+      <form id="form-inscription" class="grid sm:grid-cols-2 gap-4" novalidate>
+        <!-- Honeypot anti-bot (ne pas supprimer) -->
+        <input type="text" name="site_web_cache" id="site_web_cache" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="nom_complet">Nom et prénoms *</label>
+          <input id="nom_complet" name="nom_complet" type="text" required maxlength="120" placeholder="Ex. : Kouassi Yao Marc"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="formation_nom">Formation souhaitée *</label>
+          <select id="formation_nom" name="formation_nom" required
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <option value="">Chargement des formations...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="numero_whatsapp">Numéro WhatsApp *</label>
+          <input id="numero_whatsapp" name="numero_whatsapp" type="tel" required maxlength="20" placeholder="Ex. : +225 07 00 00 00 00"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="moyen_paiement">Moyen de paiement utilisé *</label>
+          <select id="moyen_paiement" name="moyen_paiement" required
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <option value="">-- Choisir le moyen de paiement --</option>
+            <option value="Wave">Wave</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="MTN MoMo">MTN MoMo</option>
+            <option value="Moov Money">Moov Money</option>
+            <option value="Trésorier (espèces / direct)">Trésorier (espèces / direct)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="payeur_info">Numéro ou nom utilisé pour payer *</label>
+          <input id="payeur_info" name="payeur_info" type="text" required maxlength="80" placeholder="Ex. : 05 00 00 00 00 / Koné Aya"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="montant_envoye">Montant envoyé (FCFA) *</label>
+          <input id="montant_envoye" name="montant_envoye" type="number" min="1" max="5000000" step="1" required placeholder="Ex. : 5000"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="region">Région *</label>
+          <input id="region" name="region" type="text" required maxlength="60" placeholder="Ex. : Abidjan"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="district">District *</label>
+          <input id="district" name="district" type="text" required maxlength="60" placeholder="Ex. : District Salem"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="groupe">Groupe *</label>
+          <input id="groupe" name="groupe" type="text" required maxlength="80" placeholder="Ex. : Groupe Triomphe"
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold text-emerald-950 mb-1" for="capture_file">Capture d'écran du paiement (JPEG, PNG, WEBP • réduite automatiquement) *</label>
+          <input id="capture_file" name="capture_file" type="file" accept="image/jpeg,image/png,image/webp" required
+            class="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-900 file:font-semibold hover:file:bg-emerald-100" />
+          <div id="capture-preview" class="hidden mt-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50 flex items-center gap-3">
+            <img id="capture-preview-image" alt="Aperçu de la capture de paiement" class="hidden w-20 h-20 rounded-lg object-cover bg-white" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-emerald-950">Fichier sélectionné</p>
+              <p id="capture-preview-name" class="text-xs text-emerald-800 break-all"></p>
+            </div>
+            <button id="capture-remove" type="button" class="px-3 py-2 rounded-lg border border-emerald-300 bg-white text-emerald-900 text-xs font-semibold hover:bg-emerald-100">Retirer</button>
+          </div>
+        </div>
+
+        <div class="sm:col-span-2 pt-2">
+          <button id="btn-submit-inscription" type="submit"
+            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 text-white font-semibold hover:bg-emerald-800 disabled:opacity-50 transition text-sm">
+            Envoyer ma demande d'inscription
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Suivi public d'une inscription par référence privée + téléphone -->
+    <section id="suivi-inscription" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8">
+      <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Suivre une inscription</h2>
+      <p class="text-sm text-emerald-900/75 mt-1 mb-4">Saisissez la référence reçue après l'envoi du formulaire et le numéro WhatsApp utilisé.</p>
+      <form id="form-suivi" class="grid sm:grid-cols-3 gap-3">
+        <input id="suivi-reference" type="text" required maxlength="36" placeholder="Référence d'inscription" class="rounded-xl border border-emerald-200 px-3 py-2.5 text-sm" />
+        <input id="suivi-telephone" type="tel" required maxlength="20" placeholder="Numéro WhatsApp" class="rounded-xl border border-emerald-200 px-3 py-2.5 text-sm" />
+        <button class="rounded-xl bg-emerald-700 text-white font-semibold px-4 py-2.5 text-sm">Consulter mon dossier</button>
+      </form>
+      <div id="suivi-resultat" class="hidden mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. RÉPERTOIRE DES NUMÉROS -->
+    <section id="numeros" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Répertoire des numéros (Trésorier & Contacts)</h2>
+        <p class="text-sm text-emerald-900/75">Numéros officiels pour le paiement (Wave, Orange Money, MTN MoMo, Moov Money) et les informations de la Division Abidjan IV.</p>
+    </div>
+
+      <div id="liste-numeros" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <p class="text-sm text-emerald-800/70">Chargement des numéros...</p>
+      </div>
+
+      <div id="bloc-ajout-numero" class="hidden border-t border-emerald-100 pt-6">
+        <h3 class="text-base font-bold text-emerald-950 mb-3">Enregistrer un nouveau numéro (Responsables)</h3>
+        <form id="form-numero" class="grid sm:grid-cols-4 gap-3">
+          <input id="num_libelle" type="text" required maxlength="80" placeholder="Nom / Libellé (ex. Trésorier)"
+            class="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm" />
+          <input id="num_role" type="text" required maxlength="60" placeholder="Rôle (ex. Wave / Orange Money)"
+            class="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm" />
+          <input id="num_telephone" type="tel" required maxlength="20" placeholder="Numéro (ex. +225 07...)"
+            class="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm" />
+          <button type="submit" class="rounded-xl bg-emerald-700 text-white font-bold px-4 py-2 text-sm hover:bg-emerald-800 transition">
+            + Enregistrer le numéro
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. ESPACE DES RESPONSABLES -->
+    <section id="admin" class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">Espace des responsables</h2>
+          <p class="text-sm text-emerald-900/75">Connexion protégée, vérification des captures, confirmations groupées, export CSV et envoi WhatsApp.</p>
+        </div>
+        <button id="btn-deconnexion" onclick="deconnexionAdmin()" class="hidden px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold hover:bg-emerald-100">
+          Se déconnecter
+        </button>
+      </div>
+
+      <form id="form-login" class="max-w-md space-y-3 bg-emerald-50/70 p-5 rounded-xl border border-emerald-200">
+        <p class="text-sm font-bold text-emerald-950">Connexion responsable</p>
+        <input id="login-email" type="email" required maxlength="120" placeholder="Email responsable"
+          class="w-full rounded-xl border border-emerald-200 px-3.5 py-2 text-sm bg-white" />
+        <input id="login-password" type="password" required maxlength="100" placeholder="Mot de passe"
+          class="w-full rounded-xl border border-emerald-200 px-3.5 py-2 text-sm bg-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-semibold text-sm hover:bg-emerald-900">
+          Se connecter
+        </button>
+      </form>
+
+      <div id="admin-refus" class="hidden p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-sm font-medium">
+        Ce compte n'est pas autorisé dans l'espace des responsables.
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div id="totaux-formations" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filtre-formation" onchange="rendreInscriptions()" class="rounded-lg border border-emerald-200 px-3 py-2 text-sm bg-white">
+              <option value="TOUTES">Toutes les formations</option>
+            </select>
+            <select id="filtre-statut" onchange="rendreInscriptions()" class="rounded-lg border border-emerald-200 px-3 py-2 text-sm bg-white">
+              <option value="TOUS">Tous les statuts</option>
+              <option value="en_attente">En attente</option>
+              <option value="confirme">Confirmé</option>
+              <option value="refuse">Refusé</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-valider-selection" type="button" onclick="validerSelectionMultiple()"
+              class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 disabled:opacity-50">
+              Confirmer la sélection (<span id="compteur-selection">0</span>)
+            </button>
+            <button type="button" onclick="exporterCSV()"
+              class="px-4 py-2 rounded-lg bg-white border border-emerald-700 text-emerald-900 text-sm font-semibold hover:bg-emerald-50">
+              Exporter CSV
+            </button>
+            <button type="button" onclick="chargerDonneesAdmin()" class="px-3 py-2 rounded-lg border border-emerald-200 bg-white text-emerald-900 text-sm font-semibold hover:bg-emerald-50">
+              Actualiser
+            </button>
+          </div>
+        </div>
+
+        <div id="liste-inscriptions" class="space-y-3"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Modale capture -->
+  <div id="modale-capture" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="fermerModaleCapture()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3 border border-emerald-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <p class="font-bold text-sm text-emerald-950">Capture de paiement</p>
+        <button type="button" onclick="fermerModaleCapture()" class="px-2 py-1 text-sm font-bold text-emerald-900">✕</button>
+      </div>
+      <img id="image-capture-preview" src="" alt="Capture paiement" class="max-h-[75vh] w-full object-contain rounded-xl bg-emerald-50" />
+    </div>
+  </div>
+
+  <footer class="bg-emerald-900 text-emerald-50 text-xs py-5 px-4 mt-12">
+    <div class="max-w-6xl mx-auto flex flex-wrap justify-between gap-2">
+      <span>Division Abidjan IV — Portail associatif officiel</span>
+      <span>Paiements vérifiés manuellement avant confirmation</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const menuButton = document.getElementById("menu-toggle");
+      const menu = document.getElementById("main-navigation");
+      if (menuButton && menu) {
+        const setMenuOpen = (open) => {
+          menu.classList.toggle("is-collapsed", !open);
+          menuButton.setAttribute("aria-expanded", String(open));
+          menuButton.querySelector("[data-menu-label]").textContent = open ? "Masquer le menu" : "Afficher le menu";
+        };
+        menuButton.addEventListener("click", () => {
+          setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+        });
+        menu.addEventListener("click", (event) => {
+          if (event.target.closest("a[href^='#']")) setMenuOpen(false);
+        });
+        window.addEventListener("resize", () => {
+          if (window.innerWidth >= 768) setMenuOpen(true);
+        });
+      }
+
+      const fileInput = document.getElementById("capture_file");
+      const preview = document.getElementById("capture-preview");
+      const previewImage = document.getElementById("capture-preview-image");
+      const previewName = document.getElementById("capture-preview-name");
+      const removeButton = document.getElementById("capture-remove");
+      let previewUrl = "";
+
+      const clearPreview = () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = "";
+        previewImage.removeAttribute("src");
+        previewImage.classList.add("hidden");
+        preview.classList.add("hidden");
+        previewName.textContent = "";
+      };
+
+      fileInput.addEventListener("change", () => {
+        clearPreview();
+        const file = fileInput.files[0];
+        if (!file) return;
+        previewName.textContent = `${file.name} (${Math.ceil(file.size / 1024)} Ko)`;
+        preview.classList.remove("hidden");
+        if (["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          previewUrl = URL.createObjectURL(file);
+          previewImage.src = previewUrl;
+          previewImage.classList.remove("hidden");
+        }
+      });
+
+      removeButton.addEventListener("click", () => {
+        fileInput.value = "";
+        clearPreview();
+      });
+    })();
+  </script>
+  <script src="assets/js/main.js" defer></script>
+
 </html>
+
