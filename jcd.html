@@ -27,6 +27,7 @@
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-12">
+    <!-- Hero / Présentation JCD -->
     <section class="bg-gradient-to-br from-emerald-900 to-emerald-800 border border-emerald-700 rounded-3xl p-6 sm:p-10 shadow-xl">
       <div class="max-w-3xl space-y-4">
         <span class="inline-block bg-amber-300 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
@@ -36,8 +37,22 @@
           Jeunes Conseillers de la Division Abidjan IV
         </h1>
         <p class="text-emerald-100 text-base sm:text-lg leading-relaxed">
-          Le relais dynamique entre la jeunesse scoute et la direction divisionnaire. Retrouvez ici les portraits, témoignages, FAQ, et outils de la communauté.
+          Le relais dynamique entre la jeunesse scoute et la direction divisionnaire. Participez, informez-vous et engagez-vous pour le développement de notre division.
         </p>
+        <div class="grid sm:grid-cols-3 gap-4 pt-4">
+          <div class="bg-emerald-950/40 p-4 rounded-xl border border-emerald-700">
+            <p class="text-2xl font-black text-amber-300">12+</p>
+            <p class="text-xs text-emerald-200 mt-1">Formations & Ateliers</p>
+          </div>
+          <div class="bg-emerald-950/40 p-4 rounded-xl border border-emerald-700">
+            <p class="text-2xl font-black text-amber-300">4</p>
+            <p class="text-xs text-emerald-200 mt-1">Districts représentés</p>
+          </div>
+          <div class="bg-emerald-950/40 p-4 rounded-xl border border-emerald-700">
+            <p class="text-2xl font-black text-amber-300">100%</p>
+            <p class="text-xs text-emerald-200 mt-1">Engagement communautaire</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -63,99 +78,66 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="bg-emerald-900 border-t border-emerald-800 py-6 text-center text-xs text-emerald-300">
-    Division Abidjan IV • Espace Jeunes Conseillers (JCD)
-  </footer>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="assets/images/nouvelle-image.png" />
-  <title>Espace JCD — Jeunes Conseillers Division Abidjan IV</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body class="bg-emerald-950 text-white min-h-screen flex flex-col">
-  <header class="bg-emerald-900 border-b border-emerald-800 p-4 sticky top-0 z-30 shadow-md">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full bg-white text-emerald-900 font-black flex items-center justify-center shadow">
-          JCD
-        </div>
-        <div>
-          <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">AEEECI • Division Abidjan IV</p>
-          <p class="font-bold text-lg text-white">Espace Jeunes Conseillers (JCD)</p>
-        </div>
+    <!-- Témoignages -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Retours d'expérience</span>
+        <h2 class="text-2xl font-bold text-white mt-1">Témoignages de scouts</h2>
       </div>
-      <nav class="flex items-center gap-3 text-sm">
-        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Portail principal</a>
-        <a href="portail.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Actualités</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
-    <section class="bg-emerald-900/60 border border-emerald-700 rounded-2xl p-6 sm:p-10 shadow-lg">
-      <div class="max-w-3xl space-y-4">
-        <span class="inline-block bg-amber-300 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-          Module JCD Officiel
-        </span>
-        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-          Jeunes Conseillers de la Division Abidjan IV
-        </h1>
-        <p class="text-emerald-100 text-base sm:text-lg leading-relaxed">
-          Bienvenue sur l'espace dédié aux Jeunes Conseillers de la Division Abidjan IV. Retrouvez ici les programmes, les orientations, et participez activement à la vie de notre association.
-        </p>
-        <div class="pt-4 flex flex-wrap gap-3">
-          <a href="#candidature" class="px-6 py-3 rounded-xl bg-amber-300 text-emerald-950 font-bold hover:bg-amber-400 transition text-sm">
-            Postuler comme Jeune Conseiller
-          </a>
-          <a href="index.html" class="px-6 py-3 rounded-xl bg-emerald-800 border border-emerald-600 text-white font-semibold hover:bg-emerald-700 transition text-sm">
-            Retour à l'accueil
-          </a>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-5 space-y-2">
+          <p class="text-sm text-emerald-100 italic">« La formation Degré 2 m'a donné tous les outils nécessaires pour mieux gérer mes jeunes en patrouille. Je recommande à tous les chefs ! »</p>
+          <p class="text-xs font-bold text-amber-300">— Aké Marie, Cheftaine Adjointe</p>
+        </div>
+        <div class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-5 space-y-2">
+          <p class="text-sm text-emerald-100 italic">« Grâce au suivi en ligne et à la transparence des inscriptions, tout s'est déroulé fluidement pour notre délégation. »</p>
+          <p class="text-xs font-bold text-amber-300">— Konan Paul, Chef de Groupe</p>
         </div>
       </div>
     </section>
 
-    <section id="candidature" class="bg-white text-emerald-950 rounded-2xl p-6 sm:p-8 shadow-xl border border-emerald-200">
-      <div class="mb-6">
-        <h2 class="text-2xl font-black">Formulaire de candidature JCD</h2>
-        <p class="text-sm text-emerald-900/70 mt-1">Remplissez ce formulaire pour soumettre votre dossier en tant que Jeune Conseiller de la Division.</p>
+    <!-- FAQ -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Questions fréquentes</span>
+        <h2 class="text-2xl font-bold text-white mt-1">FAQ</h2>
       </div>
+      <div class="space-y-3">
+        <details class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-4">
+          <summary class="font-bold cursor-pointer text-white text-sm">Comment valider mon inscription à une formation ?</summary>
+          <p class="text-xs text-emerald-200 mt-2 leading-relaxed">Effectuez votre paiement hors site auprès du trésorier via Wave ou Orange Money, puis remplissez le formulaire sur la page d'accueil en renseignant le montant et en joignant la capture d'écran.</p>
+        </details>
+        <details class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-4">
+          <summary class="font-bold cursor-pointer text-white text-sm">Où récupérer les documents et fiches pratiques ?</summary>
+          <p class="text-xs text-emerald-200 mt-2 leading-relaxed">Rendez-vous dans la section « Boîte à outils » ci-dessous pour télécharger les règlements et fiches pédagogiques.</p>
+        </details>
+      </div>
+    </section>
 
-      <form id="form-jcd" class="grid sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-semibold mb-1" for="jcd_nom">Nom et prénoms *</label>
-          <input id="jcd_nom" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : Kouadio Marc" />
+    <!-- Boîte à outils -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Ressources & Documents</span>
+        <h2 class="text-2xl font-bold text-white mt-1">Boîte à outils du scout</h2>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-5 space-y-3">
+          <h3 class="font-bold text-white text-sm">Guide du Jeune Conseiller</h3>
+          <p class="text-xs text-emerald-200">Règlement intérieur et rôles au sein de la commission.</p>
+          <a href="portail.html" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold">Télécharger</a>
         </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1" for="jcd_whatsapp">Numéro WhatsApp *</label>
-          <input id="jcd_whatsapp" type="tel" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : +225 07 00 00 00 00" />
+        <div class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-5 space-y-3">
+          <h3 class="font-bold text-white text-sm">Autorisation Parentale</h3>
+          <p class="text-xs text-emerald-200">Modèle officiel pour les camps et sorties.</p>
+          <a href="portail.html" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold">Télécharger</a>
         </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1" for="jcd_district">District *</label>
-          <input id="jcd_district" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : District Salem" />
+        <div class="bg-emerald-900/40 border border-emerald-800 rounded-xl p-5 space-y-3">
+          <h3 class="font-bold text-white text-sm">Liste Matériel de Camp</h3>
+          <p class="text-xs text-emerald-200">Checklist indispensable pour chaque campeur.</p>
+          <a href="portail.html" class="inline-block px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold">Télécharger</a>
         </div>
-        <div>
-          <label class="block text-sm font-semibold mb-1" for="jcd_groupe">Groupe *</label>
-          <input id="jcd_groupe" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : Groupe Triomphe" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-sm font-semibold mb-1" for="jcd_motivation">Motivation & Expérience scout *</label>
-          <textarea id="jcd_motivation" rows="4" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Expliquez brièvement pourquoi vous souhaitez devenir Jeune Conseiller..."></textarea>
-        </div>
-        <div class="sm:col-span-2 pt-2">
-          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-800 text-white font-bold hover:bg-emerald-900 transition text-sm">
-            Soumettre ma candidature JCD
-          </button>
-        </div>
-      </form>
+      </div>
     </section>
   </main>
 
