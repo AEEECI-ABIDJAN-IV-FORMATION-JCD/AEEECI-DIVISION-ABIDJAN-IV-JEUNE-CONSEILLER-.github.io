@@ -1,7 +1,7 @@
 // ============================================================
     // CONFIGURATION
     // ============================================================
-    const LOGO_DIVISION_URL = "assets/images/nouvelle-image.png"; // Logo officiel
+    const LOGO_DIVISION_URL = "assets/images/logo-division.jpg"; // Logo officiel
 
     // ⚠️ Copiez l'URL exacte et la clé publique (anon / publishable)
     // depuis Supabase : Project Settings > API. Jamais la clé service_role.
