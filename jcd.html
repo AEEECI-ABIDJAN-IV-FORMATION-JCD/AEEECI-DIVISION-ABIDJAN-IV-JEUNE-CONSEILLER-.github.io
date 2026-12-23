@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="assets/images/nouvelle-image.png" />
+  <title>Espace JCD — Jeunes Conseillers Division Abidjan IV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-emerald-950 text-emerald-50 min-h-screen flex flex-col">
+  <header class="bg-emerald-900 border-b border-emerald-800 p-4 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-white text-emerald-900 font-black flex items-center justify-center shadow">
+          JCD
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">AEEECI • Division Abidjan IV</p>
+          <p class="font-bold text-lg text-white">Espace Jeunes Conseillers (JCD)</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-2 text-sm">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Accueil & Inscriptions</a>
+        <a href="portail.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Actualités</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-12">
+    <section class="bg-gradient-to-br from-emerald-900 to-emerald-800 border border-emerald-700 rounded-3xl p-6 sm:p-10 shadow-xl">
+      <div class="max-w-3xl space-y-4">
+        <span class="inline-block bg-amber-300 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+          Portail Officiel des Jeunes Conseillers
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+          Jeunes Conseillers de la Division Abidjan IV
+        </h1>
+        <p class="text-emerald-100 text-base sm:text-lg leading-relaxed">
+          Le relais dynamique entre la jeunesse scoute et la direction divisionnaire. Retrouvez ici les portraits, témoignages, FAQ, et outils de la communauté.
+        </p>
+      </div>
+    </section>
+
+    <!-- Portrait du mois -->
+    <section class="bg-emerald-900/40 border border-emerald-800 rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Coup de projecteur</span>
+          <h2 class="text-2xl font-bold text-white mt-1">Portrait du mois</h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-800 text-emerald-200 text-xs font-semibold">Édition Décembre</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 items-center">
+        <div class="w-full h-48 sm:h-64 rounded-xl bg-emerald-800 border border-emerald-700 flex items-center justify-center text-emerald-400 font-bold text-sm">
+          Photo portrait
+        </div>
+        <div class="md:col-span-2 space-y-3">
+          <h3 class="text-xl font-bold text-white">Kouassi Marc — Chef de Patrouille & Jeune Conseiller</h3>
+          <p class="text-sm text-emerald-100/90 leading-relaxed">
+            « Être jeune conseiller à la Division Abidjan IV, c'est porter la voix de sa patrouille et de son groupe au niveau divisionnaire. Nos formations nous permettent d'encadrer avec plus d'impact et de dynamisme. »
+          </p>
+          <p class="text-xs text-emerald-300 italic">Groupe Triomphe — District Salem</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-emerald-900 border-t border-emerald-800 py-6 text-center text-xs text-emerald-300">
+    Division Abidjan IV • Espace Jeunes Conseillers (JCD)
+  </footer>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="assets/images/nouvelle-image.png" />
+  <title>Espace JCD — Jeunes Conseillers Division Abidjan IV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-emerald-950 text-white min-h-screen flex flex-col">
+  <header class="bg-emerald-900 border-b border-emerald-800 p-4 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-white text-emerald-900 font-black flex items-center justify-center shadow">
+          JCD
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">AEEECI • Division Abidjan IV</p>
+          <p class="font-bold text-lg text-white">Espace Jeunes Conseillers (JCD)</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Portail principal</a>
+        <a href="portail.html" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition">Actualités</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+    <section class="bg-emerald-900/60 border border-emerald-700 rounded-2xl p-6 sm:p-10 shadow-lg">
+      <div class="max-w-3xl space-y-4">
+        <span class="inline-block bg-amber-300 text-emerald-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+          Module JCD Officiel
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+          Jeunes Conseillers de la Division Abidjan IV
+        </h1>
+        <p class="text-emerald-100 text-base sm:text-lg leading-relaxed">
+          Bienvenue sur l'espace dédié aux Jeunes Conseillers de la Division Abidjan IV. Retrouvez ici les programmes, les orientations, et participez activement à la vie de notre association.
+        </p>
+        <div class="pt-4 flex flex-wrap gap-3">
+          <a href="#candidature" class="px-6 py-3 rounded-xl bg-amber-300 text-emerald-950 font-bold hover:bg-amber-400 transition text-sm">
+            Postuler comme Jeune Conseiller
+          </a>
+          <a href="index.html" class="px-6 py-3 rounded-xl bg-emerald-800 border border-emerald-600 text-white font-semibold hover:bg-emerald-700 transition text-sm">
+            Retour à l'accueil
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="candidature" class="bg-white text-emerald-950 rounded-2xl p-6 sm:p-8 shadow-xl border border-emerald-200">
+      <div class="mb-6">
+        <h2 class="text-2xl font-black">Formulaire de candidature JCD</h2>
+        <p class="text-sm text-emerald-900/70 mt-1">Remplissez ce formulaire pour soumettre votre dossier en tant que Jeune Conseiller de la Division.</p>
+      </div>
+
+      <form id="form-jcd" class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1" for="jcd_nom">Nom et prénoms *</label>
+          <input id="jcd_nom" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : Kouadio Marc" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1" for="jcd_whatsapp">Numéro WhatsApp *</label>
+          <input id="jcd_whatsapp" type="tel" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : +225 07 00 00 00 00" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1" for="jcd_district">District *</label>
+          <input id="jcd_district" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : District Salem" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1" for="jcd_groupe">Groupe *</label>
+          <input id="jcd_groupe" type="text" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Ex. : Groupe Triomphe" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-semibold mb-1" for="jcd_motivation">Motivation & Expérience scout *</label>
+          <textarea id="jcd_motivation" rows="4" required class="w-full rounded-xl border border-emerald-200 px-3.5 py-2.5 text-sm bg-white" placeholder="Expliquez brièvement pourquoi vous souhaitez devenir Jeune Conseiller..."></textarea>
+        </div>
+        <div class="sm:col-span-2 pt-2">
+          <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-800 text-white font-bold hover:bg-emerald-900 transition text-sm">
+            Soumettre ma candidature JCD
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="bg-emerald-900 border-t border-emerald-800 py-6 text-center text-xs text-emerald-300">
+    Division Abidjan IV • Espace Jeunes Conseillers (JCD)
+  </footer>
+</body>
+</html>
