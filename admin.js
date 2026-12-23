@@ -4,6 +4,7 @@
   // Clé publishable publique uniquement. Ne jamais placer une clé service_role dans le navigateur.
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GxnMdaCFGDJ-ZukpZlA-LQ_wcMymEkE';
   const DOCUMENT_BUCKET = 'division-documents';
+  const TDR_BUCKET = 'tdr_documents';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
   const SESSION_INACTIVITY_MS = 2 * 60 * 1000;
   const SESSION_DEADLINE_KEY = 'division_session_deadline';
@@ -44,11 +45,12 @@
   const roleLabels = {
     super_admin: 'Super administrateur', administrator: 'Administrateur', secretary: 'Secrétaire',
     treasurer: 'Trésorier', training_manager: 'Responsable formation', counselor: 'Conseiller',
-    member_manager: 'Gestionnaire des membres'
+    codifor: 'CODIFOR — accès TDR uniquement', member_manager: 'Gestionnaire des membres'
   };
   const roleViews = {
     overview: ['super_admin','administrator','secretary','treasurer','training_manager','counselor','member_manager'],
     formations: ['super_admin','administrator','secretary','training_manager'],
+    tdr: ['super_admin','administrator','secretary','training_manager','codifor'],
     members: ['super_admin','administrator','secretary','member_manager'],
     payments: ['super_admin','administrator','treasurer'],
     attendance: ['super_admin','administrator','training_manager','secretary'],
@@ -60,7 +62,7 @@
     roles: ['super_admin'],
     audit: ['super_admin','administrator']
   };
-  const titles = {overview:'Vue générale',formations:'Formations & inscriptions',members:'Gestion des membres',payments:'Paiements',attendance:'Présences',certificates:'Certificats',news:'Actualités',events:'Calendrier',documents:'Documents',roles:'Rôles & accès',audit:'Journal d’activité'};
+  const titles = {overview:'Vue générale',formations:'Formations & inscriptions',tdr:'TDR régionaux',members:'Gestion des membres',payments:'Paiements',attendance:'Présences',certificates:'Certificats',news:'Actualités',events:'Calendrier',documents:'Documents',ideas:'Boîte à idées',roles:'Rôles & accès',audit:'Journal d’activité'};
 
   function toast(message, error = false) {
     const el = $('toast'); if (!el) return;
@@ -80,6 +82,11 @@
     const labels = {en_attente:'En attente',confirme:'Confirmé',refuse:'Refusé',actif:'Actif',inactif:'Inactif',ancien:'Ancien',draft:'Brouillon',published:'Publié',present:'Présent',absent:'Absent',excuse:'Excusé',retard:'En retard',public:'Public',members:'Membres',staff:'Responsables'};
     return `<span class="pill ${cls}">${esc(labels[status] || status)}</span>`;
   }
+  function tdrStatusPill(status) {
+    const labels = {en_attente:'En attente',valide:'Validé',refuse:'Refusé',corrections_demandees:'Corrections demandées'};
+    const cls = status === 'valide' ? '' : (status === 'refuse' ? 'rejected' : 'pending');
+    return `<span class="pill ${cls}">${esc(labels[status] || status)}</span>`;
+  }
   async function audit(action, entity, recordId = null, details = {}) {
     try { await sb.from('audit_logs').insert({ action, entity, record_id: recordId, details }); } catch (_) { /* l'audit ne bloque pas l'action métier */ }
   }
@@ -91,6 +98,7 @@
     $('view-title').textContent = titles[view] || 'Administration';
     if (view === 'overview') loadOverview();
     if (view === 'formations') loadFormationsAndInscriptions();
+    if (view === 'tdr') loadTdrAdmin();
     if (view === 'members') loadMembers();
     if (view === 'payments') loadPayments();
     if (view === 'attendance') loadAttendance();
@@ -98,6 +106,7 @@
     if (view === 'news') loadNews();
     if (view === 'events') loadEvents();
     if (view === 'documents') loadDocuments();
+    if (view === 'ideas') loadIdeas();
     if (view === 'roles') loadRoles();
     if (view === 'audit') loadAudit();
   }
@@ -113,9 +122,11 @@
         const a = btn.dataset.action;
         if (a === 'reload-inscriptions') loadFormationsAndInscriptions();
         if (a === 'reload-members') loadMembers();
+        if (a === 'reload-ideas') loadIdeas();
         if (a === 'reload-audit') loadAudit();
       };
     });
+    $('tdr-refresh').onclick = loadTdrAdmin;
   }
   async function loadRolesForUser(user) {
     const { data, error } = await sb.from('division_roles').select('role').eq('user_id', user.id);
@@ -129,7 +140,7 @@
     if (!currentUser) { $('user-email').textContent = 'Session non ouverte'; return; }
     $('user-email').textContent = currentUser.email || 'Utilisateur connecté';
     await loadRolesForUser(currentUser);
-    if (!Object.keys(roleViews).some(allowed)) { $('denied-panel').classList.remove('hidden'); return; }
+    if (!currentRoles.length) { $('denied-panel').classList.remove('hidden'); return; }
     $('workspace').classList.remove('hidden'); $('workspace').classList.add('visible');
     configureNavigation();
     showView(allowed('overview') ? 'overview' : Object.keys(roleViews).find(allowed));
@@ -215,6 +226,86 @@
     }));
   }
 
+  async function loadTdrAdmin() {
+    const list = $('tdr-list');
+    list.innerHTML = '<p class="muted">Chargement des TDR…</p>';
+    const { data, error } = await sb.from('tdr_dossiers')
+      .select('id, region, titre, district, groupe, description, fichier_path, statut, commentaire_division, cree_le')
+      .order('cree_le', { ascending: false })
+      .limit(500);
+    if (error) {
+      list.innerHTML = '<p class="muted">Impossible de charger les TDR. Vérifiez que la migration Supabase a été exécutée.</p>';
+      return;
+    }
+    if (!data?.length) {
+      list.innerHTML = '<p class="muted">Aucun TDR n’a encore été envoyé.</p>';
+      return;
+    }
+    list.innerHTML = data.map(dossier => `<article class="data-card tdr-card" data-tdr-card="${esc(dossier.id)}">
+      <div class="tdr-content">
+        <h4>${esc(dossier.titre)} ${tdrStatusPill(dossier.statut)}</h4>
+        <p>${esc(dossier.region)} · District : ${esc(dossier.district)}${dossier.groupe ? ` · Groupe : ${esc(dossier.groupe)}` : ''}</p>
+        ${dossier.description ? `<p>${esc(dossier.description)}</p>` : ''}
+        <p class="tdr-date">Envoyé le ${esc(date(dossier.cree_le))}</p>
+        <div class="tdr-decision">
+          <label>Décision
+            <select data-tdr-status>
+              <option value="en_attente" ${dossier.statut === 'en_attente' ? 'selected' : ''}>En attente</option>
+              <option value="valide" ${dossier.statut === 'valide' ? 'selected' : ''}>Valider</option>
+              <option value="refuse" ${dossier.statut === 'refuse' ? 'selected' : ''}>Refuser</option>
+              <option value="corrections_demandees" ${dossier.statut === 'corrections_demandees' ? 'selected' : ''}>Demander des corrections</option>
+            </select>
+          </label>
+          <label>Commentaire à la région
+            <textarea data-tdr-comment maxlength="1200" rows="2" placeholder="Obligatoire en cas de refus ou de corrections">${esc(dossier.commentaire_division || '')}</textarea>
+          </label>
+        </div>
+      </div>
+      <div class="table-actions tdr-actions">
+        <button class="mini-btn" type="button" data-tdr-open>Ouvrir le PDF</button>
+        <button class="btn primary" type="button" data-tdr-save>Enregistrer la décision</button>
+      </div>
+    </article>`).join('');
+    list.querySelectorAll('[data-tdr-open]').forEach(button => button.addEventListener('click', async () => {
+      const card = button.closest('[data-tdr-card]');
+      const dossier = data.find(item => item.id === card.dataset.tdrCard);
+      if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/i.test(dossier.fichier_path || '')) {
+        return toast('Chemin du document invalide.', true);
+      }
+      const { data: signedFile, error: signedError } = await sb.storage.from(TDR_BUCKET).createSignedUrl(dossier.fichier_path, 120);
+      if (signedError || !signedFile?.signedUrl) return toast('Impossible d’ouvrir le document TDR.', true);
+      const link = document.createElement('a');
+      link.href = signedFile.signedUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.click();
+    }));
+    list.querySelectorAll('[data-tdr-save]').forEach(button => button.addEventListener('click', async () => {
+      const card = button.closest('[data-tdr-card]');
+      const dossierId = card.dataset.tdrCard;
+      const statut = card.querySelector('[data-tdr-status]').value;
+      const commentaire = card.querySelector('[data-tdr-comment]').value.trim();
+      if (['refuse', 'corrections_demandees'].includes(statut) && commentaire.length < 5) {
+        return toast('Ajoutez un commentaire d’au moins 5 caractères pour expliquer le refus ou les corrections.', true);
+      }
+      if (commentaire && commentaire.length < 5) return toast('Un commentaire doit contenir au moins 5 caractères.', true);
+      const { data: userData, error: userError } = await sb.auth.getUser();
+      if (userError || !userData?.user) return toast('Session expirée. Reconnectez-vous.', true);
+      button.disabled = true;
+      const { error: updateError } = await sb.from('tdr_dossiers').update({
+        statut,
+        commentaire_division: commentaire || null,
+        traite_le: statut === 'en_attente' ? null : new Date().toISOString(),
+        traite_par: statut === 'en_attente' ? null : userData.user.id
+      }).eq('id', dossierId);
+      button.disabled = false;
+      if (updateError) return toast('Impossible d’enregistrer la décision sur ce TDR.', true);
+      await audit('update_tdr_status', 'tdr_dossiers', dossierId, { statut });
+      toast('Décision enregistrée. La région la verra dans son espace.');
+      loadTdrAdmin();
+    }));
+  }
+
   // Members
   $('member-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -267,6 +358,9 @@
   // Documents
   $('document-form').addEventListener('submit',async e=>{e.preventDefault();const file=$('document-file').files[0];if(!file)return toast('Choisissez un fichier.',true);if(file.size>15*1024*1024)return toast('Fichier limité à 15 Mo.',true);const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);const path=`${currentUser.id}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;const upload=await sb.storage.from(DOCUMENT_BUCKET).upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(upload.error)return toast('Téléversement impossible. Vérifiez le bucket et les droits.',true);const row={title:formValue('document-title'),category:formValue('document-category')||null,visibility:$('document-visibility').value,description:formValue('document-description')||null,file_path:path,file_name:file.name,mime_type:file.type||'application/octet-stream',file_size:file.size};const {data,error}=await sb.from('documents').insert(row).select().single();if(error){await sb.storage.from(DOCUMENT_BUCKET).remove([path]);return toast('Métadonnées non enregistrées.',true);}e.target.reset();await audit('upload','documents',data.id,{title:row.title});toast('Document ajouté.');loadDocuments();});
   async function loadDocuments(){const {data,error}=await sb.from('documents').select('*').order('created_at',{ascending:false}).limit(300);$('documents-list').innerHTML=error?'<p class="muted">Lecture impossible.</p>':(data||[]).map(x=>`<div class="data-card"><div><h4>${esc(x.title)} ${statusPill(x.visibility)}</h4><p>${esc(x.category||'Sans catégorie')} · ${esc(x.file_name||'Fichier')} · ${Math.ceil((x.file_size||0)/1024)} Ko</p><p>${esc(x.description||'')}</p></div><div class="table-actions"><button class="mini-btn" data-doc-open="${esc(x.id)}">Ouvrir</button><button class="mini-btn danger" data-doc-delete="${esc(x.id)}" data-path="${esc(x.file_path)}">Supprimer</button></div></div>`).join('')||'<p class="muted">Aucun document.</p>'; $('documents-list').querySelectorAll('[data-doc-open]').forEach(b=>b.addEventListener('click',async()=>{const x=(data||[]).find(d=>d.id===b.dataset.docOpen);const {data:link,error}=await sb.storage.from(DOCUMENT_BUCKET).createSignedUrl(x.file_path,180);if(error||!link?.signedUrl)return toast('Lien temporaire indisponible.',true);window.open(link.signedUrl,'_blank','noopener');})); $('documents-list').querySelectorAll('[data-doc-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Supprimer ce document ?'))return;const {error}=await sb.from('documents').delete().eq('id',b.dataset.docDelete);if(error)return toast('Suppression impossible.',true);await sb.storage.from(DOCUMENT_BUCKET).remove([b.dataset.path]);await audit('delete','documents',b.dataset.docDelete);loadDocuments();}));}
+
+  // Ideas
+  async function loadIdeas(){const {data,error}=await sb.from('recommandations').select('*').order('created_at',{ascending:false}).limit(2000);$('ideas-list').innerHTML=error?'<p class="muted">Lecture impossible. Vérifiez les permissions de lecture.</p>':(data||[]).map(x=>`<article class="data-card"><div><h4>${esc(x.nom||'Anonyme')} · ${date(x.created_at)}</h4><p>${esc([x.groupe,x.district].filter(Boolean).join(' · '))}</p><p><b>Fréquence :</b> ${esc(x.rencontres_frequence)} · <b>Écoute :</b> ${esc(x.ecoute_groupe)}</p><p><b>Formations :</b> ${esc((x.formations_interet||[]).join(', '))}</p><p><b>Difficultés :</b> ${esc((x.difficultes||[]).join(', '))}</p><p><b>Idée :</b> ${esc(x.idee_projet)}</p><p><b>Message :</b> ${esc(x.message_responsables||'—')}</p></div><button class="mini-btn danger" data-idea-delete="${esc(x.id)}">Supprimer</button></article>`).join('')||'<p class="muted">Aucune recommandation.</p>'; $('ideas-list').querySelectorAll('[data-idea-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('Supprimer cette recommandation ?'))return;const {error}=await sb.from('recommandations').delete().eq('id',b.dataset.ideaDelete);if(error)toast('Suppression impossible.',true);else{await audit('delete','recommandations',b.dataset.ideaDelete);loadIdeas();}}));}
 
   // Roles
   $('role-form').addEventListener('submit',async e=>{e.preventDefault();const user_id=formValue('role-user-id');const role=$('role-name').value;if(!/^[0-9a-f-]{36}$/i.test(user_id))return toast('UUID utilisateur invalide.',true);const {error}=await sb.from('division_roles').upsert({user_id,role,assigned_by:currentUser.id},{onConflict:'user_id,role'});if(error)return toast('Attribution impossible. Vérifiez que l’utilisateur existe.',true);await audit('assign_role','division_roles',user_id,{role});toast('Rôle attribué.');loadRoles();});
